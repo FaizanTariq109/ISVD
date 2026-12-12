@@ -1,0 +1,12 @@
+# ISVD delivery
+
+| Milestone | Exit evidence |
+| --- | --- |
+| P0 Audit and architecture | Verified tool inventory, reference review, graph and ML smokes, traceability |
+| P1–P3 Dataset and graphs | Pinned data, leakage groups and exclusions, versioned AST/CFG cache and feature parity |
+| P4–P5 Training and evaluation | GGNN and baseline, validation checkpoint and threshold, held-out metrics and reproducibility |
+| P6 Explanation | Local Phi-3 Mini structured output and reviewed fallback behavior |
+| P7 Backend | Bounded scan lifecycle, SQLite transactions and history management |
+| P8 Frontend | Ten reference states, keyboard controls, both themes and responsive layout |
+| P9–P10 QA | Real pipeline, fault paths, browser flows, timings and traceability |
+| P11 Delivery | Local setup and deployment evidence, research documentation, demo and viva |
