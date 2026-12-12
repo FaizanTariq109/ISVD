@@ -6,11 +6,15 @@ The reference machine has no WSL installation and system Java is 8. Use a projec
 
 ## D2. FastAPI and native browser UI
 
-Replace the SRS's proposed Streamlit UI with FastAPI, HTML, CSS and JavaScript. This keeps server-authoritative scan state across polls, gives direct control of responsive and accessible controls from the Figma designs, and avoids a frontend build dependency. Serve UI and API from the same loopback origin. [FastAPI static files](https://fastapi.tiangolo.com/tutorial/static-files/)
+Replace the SRS's proposed Streamlit UI with FastAPI, HTML, CSS and JavaScript. This keeps server-authoritative scan state across polls, gives direct control of responsive and accessible controls from the Figma designs, and avoids a frontend build dependency. Serve the fixed files and API from the same loopback origin. [FastAPI file responses](https://fastapi.tiangolo.com/advanced/custom-response/)
 
 ## D3. Local explanation
 
 Use the Ollama localhost API and phi3:mini with schema-constrained generation. Explanations are optional hypotheses, separate from the GGNN and stored only alongside completed results. [Model library](https://ollama.com/library/phi3) · [Structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+
+The first real output review found a generated repair that used the size of a pointer as if it were the destination's writable length. The release schema keeps the grounded issue summary and copyable remediation guidance in text form. The reference design's code card remains covered by its labeled visual fixture. This keeps the SRS fix and copy actions while limiting the app to review guidance.
+
+A long real function reached the local CPU explanation deadline during prompt processing. The explanation input now keeps the full function within a 2,000-byte budget and selects complete source lines with omission markers for longer functions. The UI discloses excerpt scope and validates quoted evidence against both the chosen context and the original. Classification continues to use the full validated source graph.
 
 ## D4. Data, grouped split and static boundaries
 

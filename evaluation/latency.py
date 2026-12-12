@@ -37,12 +37,11 @@ def wait_for(service, key):
     raise RuntimeError("Latency scan did not reach a terminal state")
 
 
-def flagged_examples(keys, by_id, cache: Path, model: Predictor, count: int) -> list[int]:
+def flagged_examples(keys, cache: Path, model: Predictor, count: int) -> list[int]:
     flagged = []
     with torch.inference_mode():
         for offset in range(0, len(keys), 24):
-            subset = [key for key in keys[offset:offset + 24]
-                      if len(by_id[key].code.encode("utf-8")) <= 8000]
+            subset = keys[offset:offset + 24]
             items = [model.features.encode(read_graph(graph_path(cache, key))) for key in subset]
             if not items:
                 continue
@@ -72,7 +71,7 @@ def main():
     llm = Ollama()
     if args.explain and not llm.ready():
         raise SystemExit("Ollama with local phi3:mini is required for flagged latency.")
-    chosen = (flagged_examples(order, by_id, Path(selection["cache"]), model, args.count + 1)
+    chosen = (flagged_examples(order, Path(selection["cache"]), model, args.count + 1)
               if args.explain else order[:args.count + 1])
 
     class DetectionOnly:

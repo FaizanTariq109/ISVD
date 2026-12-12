@@ -360,7 +360,9 @@ async function openResult(id) {
     content("risk-threshold", "Threshold " + data.threshold.toFixed(2));
     showSource(data.source, report.lines ?? []);
     content("notes-title", available ? "Phi-3 Mini suggestion" : data.flagged ? "Explanation unavailable" : "Analysis summary");
-    content("notes-detail", available ? report.summary : data.flagged ? report.reason
+    const guidance = available && report.context === "excerpt"
+      ? report.summary + " Phi-3 Mini reviewed selected source excerpts." : report.summary;
+    content("notes-detail", available ? guidance : data.flagged ? report.reason
       : "The classifier did not flag this function. Review the source and its calling context as needed.");
     show("evidence", available);
     $("evidence-list").replaceChildren(...(available ? report.evidence.map((value) => element("li", value)) : []));

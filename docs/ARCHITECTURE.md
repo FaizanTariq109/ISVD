@@ -23,7 +23,7 @@ The submitted file is decoded, size-checked and syntactically parsed before sche
 
 Model artifact metadata carries graph schema, architecture, feature vocabularies, model threshold, version and SHA-256. Inference validates metadata and loads audited safetensors on CPU. Missing or incompatible weights yield an explicit unavailable state.
 
-Phi-3 Mini receives the flagged source and score as JSON data with a defensive in-context example. It receives no system credentials or tools. The service verifies the output schema and checks excerpts against source lines. The UI labels the report as AI-generated guidance. The binary prediction persists even when explanation fails.
+Phi-3 Mini receives the flagged source and score as JSON data with two defensive in-context examples. The local service uses the complete source within a 2,000-byte context budget and selected complete lines for longer functions. The UI identifies excerpt-based reports. The service verifies the output schema and verifies that each quoted excerpt appears in the prompt and maps to a unique source line. The UI offers copyable remediation guidance. The binary prediction persists even when explanation fails.
 
 ## Database
 

@@ -7,6 +7,8 @@
 /data/
 /artifacts/
 /reports/screenshots/
+/reports/evaluation/explanations.json
+/reports/evaluation/latency*.json
 /docs/FigmaDesign/
 /docs/*.docx
 /ISVD_CODEX_MASTER_PROMPT.md

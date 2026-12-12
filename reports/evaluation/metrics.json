@@ -1,0 +1,90 @@
+{
+  "dataset_hashes": {
+    "test.parquet": "259c944eb4f8689e83895de476a00fe4cadf4839636769e725d3744fc36cfcd5",
+    "train.parquet": "e319c83e2e816a10aeeebe78668aa95b757b04e555700bf5f826766b0e80bb06",
+    "validation.parquet": "a17a76ed040d7f8657d1ff741f967b44704c008101ac958e2990ad468203cfa4"
+  },
+  "dataset_revision": "69bd48c03223c2104342acd9a807caf61ac3efb8",
+  "ggnn": {
+    "accuracy": 0.547870637207813,
+    "confusion_matrix": {
+      "fn": 957,
+      "fp": 455,
+      "tn": 1302,
+      "tp": 409
+    },
+    "count": 3123,
+    "f1": 0.3668161434977579,
+    "fnr": 0.7005856515373353,
+    "fpr": 0.2589641434262948,
+    "negative": 1757,
+    "positive": 1366,
+    "pr_auc_average_precision": 0.4749585065453998,
+    "precision": 0.47337962962962965,
+    "recall": 0.29941434846266474,
+    "roc_auc": 0.5546377551913242
+  },
+  "majority_baseline": {
+    "accuracy": 0.5626000640409863,
+    "confusion_matrix": {
+      "fn": 1366,
+      "fp": 0,
+      "tn": 1757,
+      "tp": 0
+    },
+    "count": 3123,
+    "f1": 0.0,
+    "fnr": 1.0,
+    "fpr": 0.0,
+    "negative": 1757,
+    "positive": 1366,
+    "pr_auc_average_precision": 0.4373999359590138,
+    "precision": 0.0,
+    "recall": 0.0,
+    "roc_auc": 0.5
+  },
+  "manifest_sha256": "a843b93496af4771b5d06db6b2488af4936b3bf5dbb1da2f9c75e2b6866caa6c",
+  "model_version": "ggnn-4ef74e331928",
+  "partition": "test",
+  "projects": {
+    "FFmpeg": 1202,
+    "qemu": 1921
+  },
+  "schema": "joern-4.0.707-ast-cfg-v1",
+  "single_graph_ms": {
+    "count": 100,
+    "median": 3.2656499997756328,
+    "p95": 7.657370000106311
+  },
+  "static_baseline": {
+    "accuracy": 0.5616394492475184,
+    "confusion_matrix": {
+      "fn": 1360,
+      "fp": 9,
+      "tn": 1748,
+      "tp": 6
+    },
+    "count": 3123,
+    "f1": 0.008689355539464157,
+    "fnr": 0.9956076134699854,
+    "fpr": 0.005122367672168469,
+    "negative": 1757,
+    "positive": 1366,
+    "pr_auc_average_precision": 0.437235660984084,
+    "precision": 0.4,
+    "recall": 0.004392386530014641,
+    "roc_auc": 0.4996350094289231
+  },
+  "static_calls": [
+    "gets",
+    "sprintf",
+    "strcat",
+    "strcpy",
+    "vsprintf",
+    "wcscat",
+    "wcscpy"
+  ],
+  "threads": 4,
+  "threshold": 0.53,
+  "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+}

@@ -43,6 +43,7 @@ def main():
         channel = os.getenv("ISVD_BROWSER_CHANNEL", "msedge" if os.name == "nt" else "")
         browser = playwright.chromium.launch(headless=True, **({"channel": channel} if channel else {}))
         page = browser.new_page(viewport={"width": 1440, "height": 960})
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
         page.goto(url)
         for filename, source, expected in entries:
             page.get_by_role("tab", name="Upload file").click()
@@ -59,8 +60,16 @@ def main():
                 raise RuntimeError("The reference inference disagreed with batch evaluation.")
             evidence = {item: saved[item] for item in ("filename", "flagged", "score", "threshold", "model_version")}
             evidence.update({"explanation": saved["explanation"]["status"], "times_seconds": job["stage_seconds"]})
-            results.append(evidence)
             page.screenshot(path=args.output / (Path(filename).stem + ".png"), full_page=True)
+            if saved["explanation"]["status"] == "available":
+                page.get_by_role("button", name="Copy fix").click()
+                expect(page.locator("#toast")).to_have_text("Suggested fix copied.")
+                copied = page.evaluate("navigator.clipboard.readText()")
+                expected_text = saved["explanation"].get("suggested_code") or saved["explanation"]["remediation"]
+                if copied != expected_text:
+                    raise RuntimeError("Clipboard did not match the saved remediation.")
+                evidence["clipboard_verified"] = True
+            results.append(evidence)
             page.get_by_role("button", name="New scan").click()
         page.get_by_role("link", name="Scan history").click()
         expect(page.get_by_role("link", name=f"View {entries[-1][0]} scan").first).to_be_visible()
