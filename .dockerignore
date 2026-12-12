@@ -1,0 +1,11 @@
+*
+!app/
+!app/**
+!src/
+!src/**
+!joern/
+!joern/pom.xml
+!joern/src/
+!joern/src/**
+!requirements.txt
+**/__pycache__/

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>ISVD | C vulnerability scanner</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#scan" aria-label="ISVD new scan">
+        <span class="brand-icon" aria-hidden="true">&lt;/&gt;</span>
+        <span><strong>ISVD</strong><small>Vulnerability detection</small></span>
+      </a>
+      <nav class="navigation" aria-label="Workspace">
+        <a href="#scan" id="nav-scan"><span class="icon" aria-hidden="true">＋</span> New scan</a>
+        <a href="#history" id="nav-history"><span class="icon" aria-hidden="true">◷</span> Scan history</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="foot-icon" aria-hidden="true">⌂</span>
+        <span><strong>Local workspace</strong><small>Source stays on this device</small></span>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="crumb">New scan</strong></div>
+        <button class="theme-button" type="button" id="theme" aria-label="Switch to light theme" title="Switch to light theme">
+          <span aria-hidden="true">☼</span><span class="theme-label">Light theme</span>
+        </button>
+      </header>
+      <main id="main" tabindex="-1">
+        <section id="scan">
+          <div class="heading"><div><h1>New vulnerability scan</h1><p>Analyze a C function for potential security issues.</p></div></div>
+          <div class="scan-grid">
+            <div class="scan-form">
+              <div class="tabs" role="tablist" aria-label="Source input">
+                <button id="tab-paste" role="tab" aria-selected="true" aria-controls="paste-panel" type="button">
+                  <span aria-hidden="true" class="tab-code">&lt;/&gt;</span> Paste code</button>
+                <button id="tab-upload" role="tab" aria-selected="false" aria-controls="upload-panel" tabindex="-1" type="button">
+                  <span aria-hidden="true">↑</span> Upload file</button>
+              </div>
+              <div id="validation" class="notice danger" role="alert" hidden></div>
+              <div id="paste-panel" role="tabpanel" aria-labelledby="tab-paste">
+                <div class="editor panel">
+                  <label for="source" class="editor-head"><span class="file-icon" aria-hidden="true">▤</span> snippet.c
+                    <span class="editor-badge">C</span>
+                  </label>
+                  <div class="editor-body">
+                    <pre class="numbers" id="numbers" aria-hidden="true">1</pre>
+                    <div class="editor-code">
+                      <pre class="highlight" id="preview" aria-hidden="true"></pre>
+                      <textarea id="source" aria-label="C source code" wrap="off" placeholder="Paste a C function here…"
+                        spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                    </div>
+                  </div>
+                  <div class="editor-footer"><span id="source-count">0 bytes</span><span aria-hidden="true">·</span><span>UTF-8</span></div>
+                </div>
+              </div>
+              <div id="upload-panel" role="tabpanel" aria-labelledby="tab-upload" hidden>
+                <div class="upload panel" id="drop">
+                  <span class="upload-icon" aria-hidden="true">↑</span>
+                  <h2>Upload a C source file</h2>
+                  <p>Drop your file here or select it from your device.</p>
+                  <input type="file" id="file" accept=".c" class="sr-only" tabindex="-1" aria-label="Choose a C source file">
+                  <button id="choose-file" class="button secondary" type="button">Choose C file</button>
+                  <small>.c · UTF-8 · 64 KiB maximum</small>
+                </div>
+                <div class="selected-file panel" id="selected-file" hidden>
+                  <span class="file-icon" aria-hidden="true">▤</span>
+                  <div><strong id="file-name"></strong><small id="file-size"></small></div>
+                  <span class="ready-text">Ready</span>
+                  <button id="remove-file" class="icon-button" type="button" aria-label="Remove selected file"
+                    title="Remove selected file">×</button>
+                </div>
+              </div>
+              <div class="actions">
+                <button id="clear" class="button secondary" type="button">Clear code</button>
+                <button id="analyze" class="button primary" type="button"><span aria-hidden="true">▷</span> Analyze code</button>
+              </div>
+            </div>
+            <aside class="panel scan-guide" aria-label="Scan guide">
+              <span class="guide-icon" aria-hidden="true">?</span>
+              <h2>Scan guide</h2>
+              <dl>
+                <dt>Supported input</dt>
+                <dd>One C function, up to 64 KiB. Headers and declarations can accompany it.</dd>
+                <dt>What you’ll get</dt>
+                <dd>A graph-based prediction, a model risk score, and local AI guidance when available.</dd>
+              </dl>
+              <div class="health" id="health" role="status"><span class="status-dot"></span><span>Checking local tools…</span></div>
+            </aside>
+          </div>
+        </section>
+        <section id="work" hidden aria-labelledby="work-heading">
+          <div class="heading"><div><h1 id="work-heading" tabindex="-1"></h1><p id="work-detail"></p></div></div>
+          <div class="panel work-panel">
+            <div class="work-intro">
+              <span id="work-icon" class="work-icon" aria-hidden="true"></span>
+              <h2 id="work-title"></h2>
+              <p id="work-message"></p>
+              <span id="work-file" class="filename"></span>
+            </div>
+            <div id="progress-row" class="progress-row">
+              <progress id="progress" aria-label="Completed scan stages" value="0" max="4"></progress>
+              <small id="progress-text"></small>
+            </div>
+            <ol class="stages" id="stages" aria-label="Analysis stages"></ol>
+          </div>
+          <div class="actions">
+            <button id="back-to-draft" class="button secondary" type="button" hidden>Back to draft</button>
+            <button id="retry" class="button primary" type="button" hidden>Retry scan</button>
+            <button id="cancel" class="button secondary" type="button">Cancel scan</button>
+          </div>
+        </section>
+        <section id="result" hidden aria-labelledby="result-heading">
+          <div class="heading"><div><h1 id="result-heading" tabindex="-1">Vulnerability analysis results</h1>
+            <p id="result-subtitle"></p></div></div>
+          <div id="result-banner" class="result-banner">
+            <div>
+              <h2 id="result-label"></h2><p id="result-description"></p>
+              <div id="result-meta" class="result-meta"></div>
+            </div>
+            <div class="risk"><span>Model risk score</span><strong id="risk-score"></strong><small id="risk-threshold"></small></div>
+          </div>
+          <div class="result-grid">
+            <div class="result-code-column">
+              <article class="panel result-code">
+                <h2>Analyzed source</h2>
+                <pre id="result-code" aria-label="Analyzed C source"></pre>
+              </article>
+              <article id="fix" class="panel fix" hidden>
+                <div class="card-heading"><h2>Suggested fix</h2><button id="copy-fix" class="button secondary small"
+                    type="button">Copy fix</button></div>
+                <p id="fix-text"></p><pre id="fix-code" hidden></pre>
+              </article>
+            </div>
+            <article class="panel result-notes">
+              <span class="guide-icon" aria-hidden="true">i</span>
+              <h2 id="notes-title"></h2>
+              <p id="notes-detail"></p>
+              <div id="evidence" hidden><h3>Source referenced by Phi-3 Mini</h3><ul id="evidence-list"></ul></div>
+              <div class="limit-note"><h3>Review before relying on this result</h3>
+                <p>The score is an uncalibrated model output. A scan can miss issues or flag code that is sound.</p></div>
+            </article>
+          </div>
+          <div class="actions"><a class="button secondary" href="#history">View history</a>
+            <button class="button primary" id="result-new" type="button"><span aria-hidden="true">＋</span> New scan</button></div>
+        </section>
+        <section id="history" hidden aria-labelledby="history-heading">
+          <div class="heading history-heading"><div><h1 id="history-heading" tabindex="-1">Scan history</h1>
+            <p>Review and manage results saved on this device.</p></div>
+            <button id="history-new" class="button primary" type="button"><span aria-hidden="true">＋</span> New scan</button>
+          </div>
+          <div class="metrics" aria-label="History totals">
+            <div class="panel metric"><span>Total scans</span><strong id="metric-total">—</strong></div>
+            <div class="panel metric"><span><i class="status-dot flagged"></i>Potentially vulnerable</span><strong id="metric-flagged">—</strong></div>
+            <div class="panel metric"><span><i class="status-dot unflagged"></i>No vulnerability detected</span><strong id="metric-unflagged">—</strong></div>
+          </div>
+          <div class="filters" id="filters" hidden>
+            <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="query" maxlength="128"
+                aria-label="Search by filename or scan ID" placeholder="Search filename or scan ID"></label>
+            <label><span class="sr-only">Filter by result</span><select id="filter"><option value="all">All results</option>
+              <option value="flagged">Potentially vulnerable</option><option value="unflagged">No vulnerability detected</option></select></label>
+            <span id="history-count" role="status"></span>
+          </div>
+          <div id="history-alert" class="notice danger" role="alert" hidden></div>
+          <div id="empty" class="panel empty" hidden><span class="empty-icon" aria-hidden="true">◷</span>
+            <h2 id="empty-title">No scans yet</h2><p id="empty-text"></p>
+            <button id="empty-action" class="button primary" type="button">Start a scan</button>
+          </div>
+          <div id="history-table" class="panel table-panel" tabindex="0" aria-label="Scan history table" hidden>
+            <table><caption class="sr-only">Locally saved scans</caption><thead><tr><th scope="col">Scan ID</th>
+              <th scope="col">Filename</th><th scope="col">Result</th><th scope="col">Risk score</th>
+              <th scope="col">Date</th><th scope="col">Actions</th></tr></thead>
+              <tbody id="history-rows"></tbody></table>
+            <div class="pagination"><button id="prev-page" type="button" class="button secondary small">Previous</button>
+              <span id="page-range"></span><button id="next-page" type="button" class="button secondary small">Next</button></div>
+          </div>
+        </section>
+      </main>
+      <footer class="workspace-footer"><span>Intelligent Software Vulnerability Detection</span><span>Function-level C analysis</span></footer>
+    </div>
+  </div>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <form method="dialog" class="dialog-content">
+      <span class="dialog-icon" aria-hidden="true">!</span>
+      <h2 id="delete-title">Delete this scan?</h2>
+      <p id="delete-description">The result and its stored source will be removed from local history.</p>
+      <dl class="delete-info"><dt>Scan</dt><dd id="delete-id"></dd><dt>File</dt><dd id="delete-file"></dd>
+        <dt>Result</dt><dd id="delete-result"></dd></dl>
+      <div class="actions"><button class="button secondary" id="delete-cancel" value="cancel" autofocus>Cancel</button>
+        <button class="button destructive" id="delete-confirm" type="button">Delete scan</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

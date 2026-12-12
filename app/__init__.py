@@ -1,0 +1,1 @@
+"""ISVD local web application."""

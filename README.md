@@ -1,0 +1,38 @@
+# ISVD
+
+Intelligent Software Vulnerability Detection is a local web application for function-level C security triage. Joern extracts syntax and control flow, a trained relational GGNN scores the function, and local Phi-3 Mini can suggest remediation for flagged results. SQLite stores completed scans on the same device.
+
+## Run on Windows
+
+Install Python 3.12 x64. From the project root in PowerShell:
+
+~~~powershell
+.\scripts\setup.ps1 -Development
+.\scripts\launch.ps1
+~~~
+
+Open [the local workspace](http://127.0.0.1:8765). In a second terminal, run .\scripts\health.ps1 to check the graph extractor and model. Setup builds the Joern extractor and installs packages in .venv. The host's Java settings stay untouched. The UI opens with an explicit unavailable status until a compatible model is present. Use the existing local artifact if available, or reproduce it using the [training guide](docs/TRAINING.md).
+
+Optional local explanation setup uses a separate terminal for the server and the pull:
+
+~~~powershell
+.\scripts\ollama.ps1 Install
+.\scripts\ollama.ps1 Serve
+# Run in another PowerShell session after the server is ready.
+.\scripts\ollama.ps1 Pull
+~~~
+
+Phi-3 Mini runs without sending scans outside the machine. Its local weighting artifact is about 2.2 GB. Classification and history remain available if explanations are disabled or unavailable. [Phi-3 Mini model](https://ollama.com/library/phi3) · [Ollama Windows setup](https://docs.ollama.com/windows)
+
+## Use the scanner
+
+Paste one C function or upload a UTF-8 .c file of at most 64 KiB. Select **Analyze code** to follow extraction, classification, optional explanation and history save. The risk score is uncalibrated. A below-threshold score does not establish that a function is secure. Review code, project context and suggested fixes independently.
+
+Select **Scan history** to filter and reopen stored results. Deletion removes the selected source, prediction and report in one transaction.
+
+## Evidence and guides
+
+- [Overnight report](OVERNIGHT_REPORT.md) and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
+- [Architecture and database design](docs/ARCHITECTURE.md) and [API](docs/API.md)
+- [Installation and deployment](docs/DEPLOYMENT.md), [training and data](docs/TRAINING.md), and [evaluation](reports/EVALUATION.md)
+- [Test evidence](reports/TESTING.md) and [user manual, demo and viva](docs/USER_AND_VIVA.md)

@@ -1,0 +1,33 @@
+# Devign data and GGNN training
+
+Use the 27,318-function FFmpeg and QEMU Devign distribution from CodeXGLUE. The dataset fields are id, func, target, project and commit_id. Target true marks a function labeled vulnerable by the dataset. The paper used four projects in its original experiments. This public distribution covers two. The dataset card identifies the Computational Use of Data Agreement. Source files come from upstream open-source projects with their own notices. Download locally and keep raw data, graphs, encoded records and model weights outside Git and public deployment packages. [Devign paper](https://proceedings.neurips.cc/paper/2019/hash/49265d2447bc3bbfe9e76306ce40a31f-Abstract.html) · [Research dataset notes](https://sites.google.com/view/devign/home) · [CodeXGLUE task](https://github.com/microsoft/CodeXGLUE/tree/main/Code-Code/Defect-detection) · [Pinned distribution](https://huggingface.co/datasets/google/code_x_glue_cc_defect_detection/tree/69bd48c03223c2104342acd9a807caf61ac3efb8)
+
+| Input | SHA-256 |
+| --- | --- |
+| train.parquet | e319c83e2e816a10aeeebe78668aa95b757b04e555700bf5f826766b0e80bb06 |
+| validation.parquet | a17a76ed040d7f8657d1ff741f967b44704c008101ac958e2990ad468203cfa4 |
+| test.parquet | 259c944eb4f8689e83895de476a00fe4cadf4839636769e725d3744fc36cfcd5 |
+
+Input file names identify the publisher's shards. The audit recombines them, validates function scope and C syntax, removes exact duplicate rows and discards exact duplicates with conflicting labels. It joins project and commit groups, normalized signatures and candidate near duplicates into connected components. The near-duplicate search uses five-token shingles and verifies candidate Jaccard similarity at or above 0.88. Capped buckets bound processing and can miss clones. StratifiedGroupKFold keeps connected components together and balances project and target strata with seed 2026. Both projects appear in each split, so the held-out test estimates within-distribution generalization.
+
+## Reproduce
+
+Use terminal from the project root after development setup. On Linux or WSL2 replace the Python executable with .venv/bin/python.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m training.data download
+.\.venv\Scripts\python.exe -m training.data audit
+.\.venv\Scripts\python.exe -m training.data graphs
+.\.venv\Scripts\python.exe -m training.train --output artifacts/full --epochs 14 --patience 4 --batch-size 32 --threads 6
+.\.venv\Scripts\python.exe -m evaluation.run --checkpoint artifacts/full
+~~~
+
+For the original graph and training pilot, use training.data graphs --limit 256 --output data/joern-pilot.json and training.train --selection data/joern-pilot.json --output artifacts/pilot --epochs 6 --patience 3 --hidden 32 --batch-size 16 --selection-metric loss. During model selection, use the validation partition only. Set --partition validation if running the evaluation CLI early.
+
+Graph exports are cached by graph schema and split hash. Re-run the same extraction command to keep completed graph work and retry failed batches. Successful individual outputs and unsupported graph exclusions are recorded separately. Review class and project counts in data/split.json and the corresponding selection report before interpreting results. Resume interrupted training in the same directory with the same arguments and --resume. Longer schedules may raise --epochs, but early stopping still applies. Each epoch writes its state atomically. Keep the training-state.pt file from your own run.
+
+To activate weights, set ISVD_CHECKPOINT to the directory containing model.json and model.safetensors before launch, or place that pair under artifacts/current. The app verifies the weight SHA-256, schema and metadata. The training state is for resume. A local trained artifact can be copied between trusted workspace checkouts without the corpus or the optimizer state.
+
+## Cloud workflow
+
+Use [ISVD_Training.ipynb](../training/ISVD_Training.ipynb) for Colab or a compatible Linux notebook runtime. It checks out the development branch or uses an existing uploaded workspace, installs the pinned project tools, reproduces the split, runs Joern, and writes a resumable checkpoint before optional evaluation. An accelerator runtime has quota and session limits. Preserve your checkpoint directory between sessions if authorized to use your chosen storage. No cloud workflow is needed for local submission or scanning. [Colab usage limits](https://research.google.com/colaboratory/faq.html)
