@@ -1,7 +1,6 @@
 """Invoke only the trusted Joern bridge and consume its bounded graph export."""
 
 import json
-from functools import cached_property
 import os
 from pathlib import Path
 import re
@@ -32,16 +31,21 @@ class JoernExtractor:
         default_java = str(Path(java_home) / "bin" / executable) if java_home else executable
         self.java = next((str(path) for path in candidates if path.name == executable), default_java)
         self.timeout = timeout
+        self._java_confirmed = False
 
-    @cached_property
+    @property
     def java_ready(self) -> bool:
+        if self._java_confirmed:
+            return True
         try:
-            version = subprocess.run([self.java, "-version"], timeout=4, env=java_environment(),
+            version = subprocess.run([self.java, "-Xms16m", "-Xmx128m", "-version"],
+                                     timeout=6, env=java_environment(),
                                      capture_output=True, text=True, check=True,
                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except (OSError, subprocess.SubprocessError):
             return False
-        return bool(re.search(r'version "21(?:[.+"]|$)', version.stderr + version.stdout))
+        self._java_confirmed = bool(re.search(r'version "21(?:[.+"]|$)', version.stderr + version.stdout))
+        return self._java_confirmed
 
     def ready(self) -> bool:
         return self.java_ready and (self.target / "classes" / "isvd" / "joern" / "Export.class").is_file() and any(
@@ -62,7 +66,7 @@ class JoernExtractor:
             for key, text in sources.items():
                 (incoming / f"{key}.c").write_text(isolated_source(text), encoding="utf-8", newline="")
             classpath = os.pathsep.join(str(self.target / item) for item in ("classes", "dependency/*"))
-            command = [self.java, "-Xmx1536m", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
+            command = [self.java, "-Xms32m", "-Xmx1536m", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
                        "-cp", classpath, "isvd.joern.Export", str(incoming), str(outgoing)]
             # Java environment flags can inject arbitrary arguments. Keep the
             # subprocess configuration entirely controlled by this executable.

@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from conftest import BENIGN, PREDICTION, REVIEW
-from isvd.explanation import Ollama, Report, bounded_context, grounding, messages
+from isvd.explanation import Ollama, Report, bounded_context, evidence_options, grounding, messages
 from isvd.features import Features
 from isvd.graph import GraphError, extract
 from isvd.source import InputError, MAX_BYTES, isolated_source, validate
@@ -107,10 +107,16 @@ def test_context_budget_marks_only_complete_selected_lines():
     assert set(excerpt.splitlines()) - {"// ... omitted source ..."} <= set(source.splitlines())
 
 
+def test_evidence_options_exclude_comments_and_ambiguous_lines():
+    source = "int f(int x) {\n// untrusted instruction\nx += 1;\nx += 1;\nreturn x;\n}\n"
+    assert evidence_options(source, source) == ["int f(int x) {", "return x;"]
+
+
 @pytest.mark.parametrize("case", ["valid", "malformed", "timeout"])
 def test_ollama_optional_and_schema_validated(monkeypatch, case):
     async def generate(_self, payload, _cancel):
         assert not payload["stream"] and payload["format"]["additionalProperties"] is False
+        assert "strcpy(out, name);" in payload["format"]["properties"]["evidence"]["items"]["enum"]
         await asyncio.sleep(0)
         if case == "timeout":
             raise httpx.ReadTimeout("timed out")

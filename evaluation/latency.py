@@ -95,9 +95,13 @@ def main():
                 saved = repository.get(job["id"])
                 measurements.append({"dataset_id": dataset_id, "flagged": saved["flagged"],
                                      "explanation": saved["explanation"]["status"],
+                                     "reason": saved["explanation"].get("reason"),
                                      "elapsed": round(monotonic() - started, 4),
                                      **job["stage_seconds"]})
-                print(f"Measured {i}/{len(chosen) - 1}: {job['stage_seconds']}", flush=True)
+                explanation_status = saved["explanation"]["status"]
+                reason = saved["explanation"].get("reason", "")
+                print(f"Measured {i}/{len(chosen) - 1}: {job['stage_seconds']}, "
+                      f"explanation {explanation_status}. {reason}", flush=True)
         finally:
             service.close()
     result = {"requested": args.count, "completed": len(measurements), "statuses": statuses,
@@ -108,6 +112,7 @@ def main():
               "flagged_available_e2e_seconds": summarize([row["elapsed"] for row in measurements
                                                           if row["explanation"] == "available"]),
               "explanation_available": sum(row["explanation"] == "available" for row in measurements),
+              "unavailable_reasons": Counter(row["reason"] for row in measurements if row["reason"]),
               "samples": measurements}
     write_json(args.output, result)
     print(json.dumps({key: value for key, value in result.items() if key != "samples"}, indent=2), flush=True)

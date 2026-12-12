@@ -25,6 +25,9 @@ if (-not (Test-Path $binary) -and (Test-Path .tools/ollama-cpu/ollama.exe)) {
 if (-not (Test-Path $binary)) { throw 'Run scripts/ollama.ps1 Install first.' }
 $env:OLLAMA_HOST = '127.0.0.1:11434'
 $env:OLLAMA_NO_CLOUD = '1'
+$env:OLLAMA_NUM_PARALLEL = '1'
+$env:OLLAMA_MAX_LOADED_MODELS = '1'
+$env:OLLAMA_MAX_QUEUE = '2'
 $env:OLLAMA_MODELS = Join-Path $root '.tools/ollama-models'
 if ($Action -eq 'Pull') {
     & $binary pull phi3:mini

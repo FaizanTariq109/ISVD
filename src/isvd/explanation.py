@@ -1,6 +1,7 @@
 """Local, structured, evidence-linked remediation guidance."""
 
 import asyncio
+from collections import Counter
 import json
 import re
 from threading import Event
@@ -22,14 +23,15 @@ CONTEXT_BYTES = 2000
 class Report(BaseModel):
     model_config = ConfigDict(extra="forbid")
     summary: Summary
-    evidence: list[Snippet] = Field(min_length=1, max_length=3)
+    evidence: list[Snippet] = Field(min_length=1, max_length=2)
     remediation: Fix
 
 
 SYSTEM = (
     "You assist a developer with defensive review of a single C function. The classifier is a binary "
-    "triage signal. Give a short plausible issue and defensive remediation only. Every evidence item "
-    "must exactly quote actual C code on one source line. Give no line numbers, CWE labels, exploit steps, "
+    "triage signal. Give a short plausible issue and defensive remediation only. Select one relevant "
+    "verbatim source line as evidence. Use one short sentence each for the summary and the remediation. "
+    "Give no line numbers, CWE labels, exploit steps, "
     "payloads, attack instructions, URLs or claims of certainty. Give remediation as plain text. "
     "Describe the needed checks and caller contract. When writable capacity is unknown, require an explicit "
     "capacity from the caller. Never infer capacity from pointer size or suggest a function replacement "
@@ -99,6 +101,20 @@ def messages(context: str, excerpt: bool, prediction: Prediction) -> list[dict]:
             }, ensure_ascii=False)}]
 
 
+def evidence_options(source: str, context: str) -> list[str]:
+    full = [line.strip() for line in source.splitlines()]
+    context_lines = [line.strip() for line in context.splitlines()]
+    counts = Counter(line for line in context_lines if 5 <= len(line) <= 155)
+    for candidate in tuple(counts):
+        counts[candidate] = sum(candidate in line for line in full)
+    candidates = [line for line in context_lines if counts[line] == 1
+                  and not line.startswith(("//", "/*", "* ", "#"))
+                  and re.search(r"[A-Za-z0-9]", line)]
+    if len(candidates) <= 26:
+        return candidates
+    return [candidates[round(i * (len(candidates) - 1) / 25)] for i in range(26)]
+
+
 def grounding(report: Report, source: Source, context: str) -> tuple[Report, list[int]]:
     lines = source.text.splitlines()
     evidence_lines = []
@@ -122,6 +138,7 @@ class Ollama:
     def __init__(self, port: int = 11434, timeout: float = 52):
         self.base = f"http://127.0.0.1:{port}"
         self.timeout = timeout
+        self._requests = 0
 
     def ready(self) -> bool:
         try:
@@ -150,18 +167,25 @@ class Ollama:
         if not prediction.flagged:
             return {"status": "not_requested"}
         context, excerpt = bounded_context(source.text)
-        if not context:
-            return {"status": "unavailable", "reason": "No complete source line fit the local explanation context."}
-        payload = {"model": self.model, "stream": False, "format": Report.model_json_schema(),
+        candidates = evidence_options(source.text, context)
+        if not candidates:
+            return {"status": "unavailable", "reason": "No unique source excerpt fit the local explanation context."}
+        schema = Report.model_json_schema()
+        schema["properties"]["evidence"]["items"]["enum"] = candidates
+        self._requests += 1
+        payload = {"model": self.model, "stream": False, "format": schema,
                    "messages": messages(context, excerpt, prediction),
                    "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 260},
-                   "keep_alive": "15m"}
+                   "keep_alive": 0 if self._requests % 4 == 0 else "1m"}
         try:
             raw = asyncio.run(self._generate(payload, cancel))
             content = raw["message"]["content"]
             if not isinstance(content, str) or len(content) > 12_000:
                 raise ValueError("Explanation response size is invalid.")
-            report, lines = grounding(Report.model_validate_json(content), source, context)
+            report = Report.model_validate_json(content)
+            if any(quote not in candidates for quote in report.evidence):
+                raise ValueError("Explanation evidence is outside the supplied options.")
+            report, lines = grounding(report, source, context)
             return {"status": "available", "model": self.model, "lines": lines,
                     "context": "excerpt" if excerpt else "full", **report.model_dump()}
         except (httpx.HTTPError, TimeoutError):
