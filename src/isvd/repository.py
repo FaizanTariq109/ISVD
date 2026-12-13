@@ -89,13 +89,29 @@ class Repository:
 
     def get(self, key: str) -> dict | None:
         with self.connection() as conn:
-            row = conn.execute(_SELECT + " WHERE s.id = ?", (key,)).fetchone()
+            row = conn.execute(
+                f"""SELECT record.*, scan.source, report.payload FROM ({_SELECT}) AS record
+                    JOIN scan ON scan.id=record.id LEFT JOIN report ON report.scan_id=record.id
+                    WHERE record.id = ?""", (key,),
+            ).fetchone()
             if row is None:
                 return None
-            raw = conn.execute("SELECT source FROM scan WHERE id = ?", (key,)).fetchone()[0]
-            report = conn.execute("SELECT payload FROM report WHERE scan_id = ?", (key,)).fetchone()
-        return {**summary(row), "source": raw,
-                "explanation": json.loads(report[0]) if report else {"status": "not_requested"}}
+        result = summary(row)
+        payload = result.pop("payload")
+        result["explanation"] = json.loads(payload) if payload else {"status": "not_requested"}
+        return result
+
+    def finish_report(self, key: str, report: dict) -> bool:
+        with self.connection() as conn:
+            return conn.execute(
+                "UPDATE report SET payload=? WHERE scan_id=? AND json_extract(payload, '$.status')='pending'",
+                (json.dumps(report), key),
+            ).rowcount == 1
+
+    def recover_pending_reports(self) -> None:
+        with self.connection() as conn:
+            conn.execute("UPDATE report SET payload=? WHERE json_extract(payload, '$.status')='pending'",
+                         (json.dumps({"status": "unavailable", "reason": "Guidance was interrupted by a restart."}),))
 
     def history(self, query: str = "", flagged: bool | None = None, limit: int = 50, offset: int = 0) -> dict:
         escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

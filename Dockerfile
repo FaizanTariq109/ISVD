@@ -24,6 +24,9 @@ RUN pip install --no-cache-dir --upgrade pip==26.3.1 setuptools==84.2.1 \
     && install -d -o isvd -g isvd -m 0700 /opt/isvd/.runtime
 COPY app app
 COPY src src
+COPY reports/evaluation/metrics.json reports/evaluation/metrics.json
+COPY reports/model-research/independent-baseline.json reports/model-research/independent-baseline.json
+COPY reports/model-research/independent-candidate.json reports/model-research/independent-candidate.json
 COPY --from=graph /build/joern/target/classes joern/target/classes
 COPY --from=graph /build/joern/target/dependency joern/target/dependency
 USER isvd

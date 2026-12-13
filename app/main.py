@@ -1,6 +1,8 @@
 """Loopback FastAPI application with same-origin scan and history routes."""
 
 from contextlib import asynccontextmanager
+import json
+import math
 import os
 from pathlib import Path
 import sqlite3
@@ -126,6 +128,38 @@ def create_app(service: ScanService | None = None, allowed_hosts=("127.0.0.1", "
                 "model_version": services.model.version if services.model else None,
                 "explanation_ready": services.llm.ready(), "explanation_model": services.llm.model}
 
+    @application.get("/api/model")
+    def model_details(request: Request):
+        model = svc(request).model
+        if model is None:
+            return {"ready": False}
+        version = model.version
+        digest = getattr(model, "digest", "")
+        evaluations = []
+        paths = (ROOT / "reports" / "evaluation" / "metrics.json",
+                 ROOT / "reports" / "model-research" / "independent-candidate.json",
+                 ROOT / "reports" / "model-research" / "independent-baseline.json")
+        for path in paths:
+            try:
+                if path.stat().st_size > 256_000:
+                    continue
+                report = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(report, dict) or (report.get("model_version"), report.get("weights_sha256")) != (version, digest):
+                    continue
+                metrics = {key: report["ggnn"][key] for key in ("count", "f1", "recall", "fpr", "roc_auc")}
+                if all(type(value) in (int, float) and math.isfinite(value) for value in metrics.values()):
+                    evaluations.append({"dataset": "Devign held-out" if path == paths[0]
+                                        else "PrimeVul independent C subset", **metrics})
+            except (OSError, ValueError, TypeError, KeyError):
+                continue
+        validation = {key: value for key, value in getattr(model, "validation", {}).items()
+                      if type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 1}
+        return {"ready": True, "version": version, "weights_sha256": digest,
+                "architecture": getattr(model, "architecture", None),
+                "feature_version": getattr(model, "feature_version", None),
+                "threshold": getattr(model, "threshold", None), "graph_schema": svc(request).extractor.schema,
+                "score_kind": "uncalibrated", "validation": validation, "evaluations": evaluations}
+
     @application.post("/api/scans", status_code=202)
     async def paste(request: Request):
         draft = await from_json(request, Draft, MAX_JSON)
@@ -158,7 +192,7 @@ def create_app(service: ScanService | None = None, allowed_hosts=("127.0.0.1", "
 
     @application.get("/api/history/{key}")
     def result(request: Request, key: str):
-        scan = svc(request).repository.get(key)
+        scan = svc(request).result(key)
         if scan is None:
             raise HTTPException(404, "This scan is no longer in local history.")
         return scan
@@ -166,7 +200,7 @@ def create_app(service: ScanService | None = None, allowed_hosts=("127.0.0.1", "
     @application.delete("/api/history/{key}")
     async def delete(request: Request, key: str):
         await from_json(request, Confirmation)
-        if not await run_in_threadpool(svc(request).repository.delete, key):
+        if not await run_in_threadpool(svc(request).delete, key):
             raise HTTPException(404, "This scan is no longer in local history.")
         return {"deleted": True}
 

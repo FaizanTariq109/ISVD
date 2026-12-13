@@ -1,4 +1,5 @@
 from dataclasses import replace
+import json
 import sqlite3
 from threading import Event
 from time import monotonic, sleep
@@ -7,10 +8,11 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app.main import create_app
+from app import main as application
 from conftest import BENIGN, PREDICTION, REVIEW, FixtureOllama
 from isvd.graph import GraphError
 from isvd.repository import Repository, utcnow
-from isvd.service import ScanService
+from isvd.service import MAX_PENDING_EXPLANATIONS, ScanService
 from isvd.source import validate
 from isvd.tree_graph import TreeExtractor
 
@@ -100,6 +102,75 @@ def test_cancellation_prevents_late_publication_and_retry(tmp_path, base_model):
         again = client.post("/api/scans", json={"source": BENIGN}, headers=HEADERS).json()["id"]
         assert again != key
         assert terminal(client, again)["status"] == "completed"
+
+
+def test_guidance_is_bounded_and_preserves_published_results(tmp_path, base_model):
+    entered, release = Event(), Event()
+
+    class SlowGuidance(FixtureOllama):
+        def explain(self, source, prediction, stop):
+            entered.set()
+            assert release.wait(5)
+            return {"status": "available"}
+
+    service = ScanService(TreeExtractor(), base_model, SlowGuidance(), Repository(tmp_path / "history.db"))
+    with TestClient(create_app(service, ("testserver",))) as client:
+        def start(source):
+            return client.post("/api/scans", json={"source": source}, headers=HEADERS).json()["id"]
+
+        try:
+            first = start(REVIEW)
+            assert entered.wait(2)
+            service.active.result(timeout=3)
+            state = client.get("/api/jobs/" + first).json()
+            assert state["status"] == "running" and state["prediction_ready"]
+            assert client.get("/api/history/" + first).json()["explanation"]["status"] == "pending"
+            assert terminal(client, start(BENIGN))["status"] == "completed"
+            assert MAX_PENDING_EXPLANATIONS == 2
+            queued = start(REVIEW)
+            service.active.result(timeout=3)
+            overflow = start(REVIEW)
+            assert terminal(client, overflow)["status"] == "completed"
+            assert "queue is full" in service.repository.get(overflow)["explanation"]["reason"]
+            client.post("/api/jobs/" + first + "/cancel", headers=HEADERS).raise_for_status()
+            assert service.repository.get(first)["explanation"]["status"] == "cancelled"
+            client.request("DELETE", "/api/history/" + queued, json={"confirm": True}, headers=HEADERS).raise_for_status()
+            assert service.repository.get(queued) is None
+        finally:
+            release.set()
+        service.explanations[first].result(timeout=3)
+        assert service.repository.get(first)["explanation"]["status"] == "cancelled"
+
+
+def test_restart_recovers_pending_guidance(tmp_path, base_model):
+    repo = Repository(tmp_path / "history.db")
+    repo.save("pending", utcnow(), validate(REVIEW.encode()), PREDICTION, {"status": "pending"})
+    service = ScanService(TreeExtractor(), base_model, FixtureOllama(), Repository(repo.path))
+    with TestClient(create_app(service, ("testserver",))) as client:
+        report = client.get("/api/history/pending").json()
+        assert report["flagged"] and report["explanation"]["status"] == "unavailable"
+        assert "restart" in report["explanation"]["reason"]
+
+
+def test_model_page_api_only_exposes_matching_aggregate_metrics(tmp_path, base_model, monkeypatch):
+    monkeypatch.setattr(application, "ROOT", tmp_path)
+    base_model.digest = "fixture-digest"
+    folder = tmp_path / "reports" / "model-research"
+    folder.mkdir(parents=True)
+    report = {"model_version": base_model.version, "weights_sha256": "other-digest",
+              "ggnn": {"count": 12, "f1": .4, "fpr": .2, "recall": .3, "roc_auc": .6},
+              "source": "fixture field that must stay private"}
+    path = folder / "independent-baseline.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    service = ScanService(TreeExtractor(), base_model, FixtureOllama(), Repository(tmp_path / "history.db"))
+    with TestClient(create_app(service, ("testserver",))) as client:
+        assert client.get("/api/model").json()["evaluations"] == []
+        report["weights_sha256"] = base_model.digest
+        path.write_text(json.dumps(report), encoding="utf-8")
+        data = client.get("/api/model").json()
+        assert data["score_kind"] == "uncalibrated"
+        assert data["evaluations"] == [{"dataset": "PrimeVul independent C subset", **report["ggnn"]}]
+        assert "source" not in data
 
 
 @pytest.mark.parametrize("present", [False, True])

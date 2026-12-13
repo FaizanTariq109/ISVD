@@ -8,4 +8,10 @@
 !joern/src/
 !joern/src/**
 !requirements.txt
+!reports/
+!reports/evaluation/
+!reports/evaluation/metrics.json
+!reports/model-research/
+!reports/model-research/independent-baseline.json
+!reports/model-research/independent-candidate.json
 **/__pycache__/

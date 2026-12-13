@@ -3,14 +3,14 @@
 const $ = (id) => document.getElementById(id);
 const state = {
   mode: "paste", file: null, fileCheck: 0, job: null, submitting: false,
-  view: "scan", result: null, tableRequest: 0, offset: 0, deleting: null, toastTimer: 0,
+  view: "scan", result: null, tableRequest: 0, offset: 0, deleting: null, toastTimer: 0, resultRequest: 0,
 };
 const labels = { true: "Potentially vulnerable", false: "No vulnerability detected" };
 const stages = {
   graph: "Parse C and extract graph",
   classification: "Classify with the GGNN",
-  explanation: "Generate local AI guidance",
   history: "Save result to history",
+  explanation: "Generate local AI guidance",
 };
 const statuses = {
   pending: ["○", "Pending"], running: ["◉", "In progress"], complete: ["✓", "Completed"],
@@ -66,7 +66,11 @@ async function api(path, options = {}) {
   let data;
   try { data = await response.json(); }
   catch { throw new Error("The local server returned an unreadable response."); }
-  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request could not be completed.");
+  if (!response.ok) {
+    const error = new Error(typeof data.detail === "string" ? data.detail : "The request could not be completed.");
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -108,6 +112,7 @@ function syncEditor() {
 function updateEditor() {
   const value = $("source").value;
   const bytes = new TextEncoder().encode(value).length;
+  editorPosition();
   const oversized = bytes > 65536;
   $("source").classList.toggle("oversized", oversized);
   if (oversized) {
@@ -123,11 +128,19 @@ function updateEditor() {
   syncEditor();
 }
 
+function editorPosition() {
+  const prior = $("source").value.slice(0, $("source").selectionStart);
+  content("source-position", `Ln ${prior.split("\n").length}, Col ${prior.length - prior.lastIndexOf("\n")}`);
+}
+
 function clearFile() {
   state.fileCheck++;
   state.file = null;
   $("file").value = "";
   show("selected-file", false);
+  show("upload-preview", false);
+  $("upload-preview").open = false;
+  $("upload-preview-code").replaceChildren();
   if (state.mode === "upload") $("clear").disabled = true;
 }
 
@@ -142,6 +155,11 @@ async function selectFile(file) {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
     if (attempt !== state.fileCheck) return;
     if (!text.trim()) return notice("validation", "The file is empty. Choose a C function to analyze.");
+    const lines = text.split(/\r?\n/);
+    const first = lines.slice(0, 12).join("\n");
+    $("upload-preview-code").replaceChildren(syntax(first.slice(0, 1600)));
+    content("upload-preview-label", lines.length > 12 || first.length > 1600 ? "Preview first lines" : "File preview");
+    show("upload-preview");
   } catch {
     if (attempt === state.fileCheck) notice("validation", "Save the C source file as UTF-8 and try again.");
     return;
@@ -173,12 +191,14 @@ function go(fragment) {
 function page(name, crumb) {
   const moved = state.view !== name;
   state.view = name;
-  for (const view of ["scan", "work", "result", "history"]) show(view, view === name);
+  for (const view of ["scan", "work", "result", "history", "model"]) show(view, view === name);
   content("crumb", crumb);
-  $("nav-scan").setAttribute("aria-current", name === "history" ? "false" : "page");
+  $("nav-scan").setAttribute("aria-current", ["history", "model"].includes(name) ? "false" : "page");
   $("nav-history").setAttribute("aria-current", name === "history" ? "page" : "false");
+  $("nav-model").setAttribute("aria-current", name === "model" ? "page" : "false");
   if (moved) {
-    const heading = { result: "result-heading", work: "work-heading", history: "history-heading", scan: "main" };
+    const heading = { result: "result-heading", work: "work-heading", history: "history-heading",
+      model: "model-heading", scan: "main" };
     $(heading[name]).focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -190,14 +210,53 @@ function route() {
   if (hash === "history") {
     page("history", "Scan history");
     void refreshHistory();
+  } else if (hash === "model") {
+    page("model", "Model information");
+    void loadModel();
   } else if (hash.startsWith("result/")) {
     void openResult(hash.slice(7));
-  } else if ((hash === "work" || hash === "scan" || !hash) && state.job?.status === "running") {
+  } else if (hash === "work" && state.job?.prediction_ready) {
+    go("result/" + state.job.id);
+  } else if ((hash === "work" || hash === "scan" || !hash) && state.job?.status === "running" && !state.job.prediction_ready) {
     renderJob();
   } else if (hash === "work" && state.job) {
     renderJob();
   } else {
     page("scan", "New scan");
+  }
+}
+
+function facts(id, rows) {
+  $(id).replaceChildren(...rows.flatMap(([label, value]) => [element("dt", label), element("dd", value)]));
+}
+
+async function loadModel() {
+  notice("model-notice", "Reading the active checkpoint…");
+  show("model-cards", false);
+  try {
+    const model = await api("/api/model");
+    if (state.view !== "model") return;
+    if (!model.ready) return notice("model-notice", "A compatible local checkpoint is unavailable.");
+    notice("model-notice");
+    facts("model-metadata", [
+      ["Version", model.version], ["Architecture", model.architecture ?? "GGNN"],
+      ["Graph schema", model.graph_schema], ["Feature encoding", model.feature_version ?? "Unavailable"],
+      ["Operating threshold", model.threshold == null ? "Unavailable" : model.threshold.toFixed(2)],
+      ["Score", "Uncalibrated"], ["Weights SHA-256", model.weights_sha256 || "Unavailable"],
+    ]);
+    const panels = model.evaluations.map((evaluation) => {
+      const panel = element("div", null, "evaluation-study");
+      const metrics = element("dl", null, "model-details");
+      const rows = [["F1", evaluation.f1.toFixed(3)], ["Recall", (evaluation.recall * 100).toFixed(1) + "%"],
+        ["False-positive rate", (evaluation.fpr * 100).toFixed(1) + "%"], ["ROC-AUC", evaluation.roc_auc.toFixed(3)]];
+      metrics.append(...rows.flatMap(([label, value]) => [element("dt", label), element("dd", value)]));
+      panel.append(element("h3", evaluation.dataset), element("p", evaluation.count.toLocaleString() + " functions"), metrics);
+      return panel;
+    });
+    $("model-evaluations").replaceChildren(...(panels.length ? panels : [element("p", "Held-out metrics for this checkpoint are unavailable.")]));
+    show("model-cards");
+  } catch (error) {
+    if (state.view === "model") notice("model-notice", error.message);
   }
 }
 
@@ -300,10 +359,11 @@ async function poll(id) {
       if (state.job.id !== id || state.job.status !== "running") return;
       failures = 0;
       const changed = JSON.stringify(next) !== JSON.stringify(state.job);
+      const firstResult = next.prediction_ready && !state.job.prediction_ready;
       state.job = next;
-      if (next.status === "completed") {
+      if (firstResult || (next.status === "completed" && !next.prediction_ready)) {
         if (state.view === "work" || state.view === "scan") go("result/" + id);
-        else { alertToast("Analysis complete. The result is in local history."); void refreshHistory(); }
+        else { alertToast("Classification saved to local history."); void refreshHistory(); }
       } else if (changed && (state.view === "work" || location.hash === "#work")) {
         renderJob();
       }
@@ -313,6 +373,37 @@ async function poll(id) {
         if (state.view === "work") renderJob();
       }
     }
+  }
+}
+
+async function watchGuidance(id, request) {
+  const current = () => request === state.resultRequest && location.hash === "#result/" + id;
+  let failures = 0;
+  while (current() && failures < 3) {
+    await delay(750);
+    if (!current()) return;
+    try {
+      const job = await api("/api/jobs/" + encodeURIComponent(id));
+      if (!current()) return;
+      if (job.status !== "running") {
+        void openResult(id, false);
+        return;
+      }
+      failures = 0;
+      const message = job.stages.explanation === "pending" ? "Guidance is queued locally."
+        : "Phi-3 Mini is reviewing the flagged function. The classification is saved.";
+      if ($("notes-detail").textContent !== message) content("notes-detail", message);
+    } catch (error) {
+      if (error.status === 404) {
+        if (current()) void openResult(id, false);
+        return;
+      }
+      failures++;
+    }
+  }
+  if (current()) {
+    content("notes-detail", "Guidance status could not be refreshed. The classification is saved.");
+    show("refresh-guidance");
   }
 }
 
@@ -343,15 +434,17 @@ function showSource(text, marks) {
   $("result-code").replaceChildren(code);
 }
 
-async function openResult(id) {
+async function openResult(id, watch = true) {
+  const request = ++state.resultRequest;
   try {
     const data = await api("/api/history/" + encodeURIComponent(id));
-    if (location.hash !== "#result/" + id) return;
+    if (request !== state.resultRequest || location.hash !== "#result/" + id) return;
     state.result = data;
     const report = data.explanation;
     const available = data.flagged && report.status === "available";
+    const pending = report.status === "pending";
     $("result-banner").className = "result-banner " + (data.flagged ? "flagged" : "unflagged");
-    content("result-subtitle", "Analysis completed for " + data.filename);
+    content("result-subtitle", "Classification saved for " + data.filename);
     content("result-label", (data.flagged ? "⚠ " : "✓ ") + labels[data.flagged]);
     content("result-description", data.flagged ? "The score met the threshold for review." : "The score fell below the threshold for review.");
     $("result-meta").replaceChildren(...[data.filename, data.function_name + "()", data.model_version]
@@ -359,11 +452,15 @@ async function openResult(id) {
     content("risk-score", data.score.toFixed(3));
     content("risk-threshold", "Threshold " + data.threshold.toFixed(2));
     showSource(data.source, report.lines ?? []);
-    content("notes-title", available ? "Phi-3 Mini suggestion" : data.flagged ? "Explanation unavailable" : "Analysis summary");
+    content("notes-title", available ? "Phi-3 Mini review hypothesis" : pending ? "Guidance pending" :
+      report.status === "cancelled" ? "Guidance stopped" : data.flagged ? "Explanation unavailable" : "Analysis summary");
     const guidance = available && report.context === "excerpt"
       ? report.summary + " Phi-3 Mini reviewed selected source excerpts." : report.summary;
-    content("notes-detail", available ? guidance : data.flagged ? report.reason
+    content("notes-detail", available ? guidance : pending ? "The classification is saved while local guidance runs."
+      : data.flagged ? report.reason
       : "The classifier did not flag this function. Review the source and its calling context as needed.");
+    show("guidance-progress", pending);
+    show("refresh-guidance", false);
     show("evidence", available);
     $("evidence-list").replaceChildren(...(available ? report.evidence.map((value) => element("li", value)) : []));
     show("fix", available);
@@ -373,8 +470,9 @@ async function openResult(id) {
       $("fix-code").replaceChildren(syntax(report.suggested_code || ""));
     }
     page("result", "Scan results");
+    if (watch && pending) void watchGuidance(id, request);
   } catch (error) {
-    if (location.hash === "#result/" + id) {
+    if (request === state.resultRequest && location.hash === "#result/" + id) {
       alertToast(error.message);
       go("history");
     }
@@ -449,7 +547,7 @@ function confirmDelete(scan) {
 }
 
 function newScan() {
-  if (state.job?.status === "running") return go("work");
+  if (state.job?.status === "running" && !state.job.prediction_ready) return go("work");
   show("toast", false);
   state.job = null;
   $("source").value = "";
@@ -473,6 +571,12 @@ for (const mode of ["paste", "upload"]) {
   });
 }
 $("source").addEventListener("input", () => { updateEditor(); notice("validation"); });
+$("source").addEventListener("select", editorPosition);
+$("source").addEventListener("keyup", editorPosition);
+$("source").addEventListener("click", editorPosition);
+$("refresh-guidance").addEventListener("click", () => {
+  if (state.result) void openResult(state.result.id);
+});
 $("source").addEventListener("scroll", syncEditor);
 $("choose-file").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", (event) => void selectFile(event.target.files[0]));
@@ -493,6 +597,19 @@ $("clear").addEventListener("click", clearDraft);
 $("analyze").addEventListener("click", submit);
 $("retry").addEventListener("click", submit);
 $("cancel").addEventListener("click", cancelScan);
+$("cancel-guidance").addEventListener("click", async () => {
+  const id = state.result?.id;
+  if (!id) return;
+  $("cancel-guidance").disabled = true;
+  try {
+    await api("/api/jobs/" + encodeURIComponent(id) + "/cancel", { method: "POST" });
+    if (location.hash === "#result/" + id) await openResult(id);
+  } catch (error) {
+    alertToast(error.message);
+  } finally {
+    $("cancel-guidance").disabled = false;
+  }
+});
 $("back-to-draft").addEventListener("click", () => go("scan"));
 for (const id of ["history-new", "result-new"]) $(id).addEventListener("click", newScan);
 $("empty-action").addEventListener("click", () => {

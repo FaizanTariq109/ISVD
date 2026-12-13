@@ -19,6 +19,7 @@
       <nav class="navigation" aria-label="Workspace">
         <a href="#scan" id="nav-scan"><span class="icon" aria-hidden="true">＋</span> New scan</a>
         <a href="#history" id="nav-history"><span class="icon" aria-hidden="true">◷</span> Scan history</a>
+        <a href="#model" id="nav-model" aria-label="Model information"><span class="icon model-icon" aria-hidden="true"></span> Model</a>
       </nav>
       <div class="sidebar-footer">
         <span class="foot-icon" aria-hidden="true">⌂</span>
@@ -57,7 +58,8 @@
                         spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
                     </div>
                   </div>
-                  <div class="editor-footer"><span id="source-count">0 bytes</span><span aria-hidden="true">·</span><span>UTF-8</span></div>
+                  <div class="editor-footer"><span id="source-count">0 bytes</span><span aria-hidden="true">·</span>
+                    <span id="source-position">Ln 1, Col 1</span><span aria-hidden="true">·</span><span>UTF-8</span></div>
                 </div>
               </div>
               <div id="upload-panel" role="tabpanel" aria-labelledby="tab-upload" hidden>
@@ -76,6 +78,10 @@
                   <button id="remove-file" class="icon-button" type="button" aria-label="Remove selected file"
                     title="Remove selected file">×</button>
                 </div>
+                <details id="upload-preview" class="panel upload-preview" hidden>
+                  <summary id="upload-preview-label">File preview</summary>
+                  <pre id="upload-preview-code" tabindex="0" aria-label="C file preview"></pre>
+                </details>
               </div>
               <div class="actions">
                 <button id="clear" class="button secondary" type="button">Clear code</button>
@@ -130,7 +136,7 @@
             <div class="result-code-column">
               <article class="panel result-code">
                 <h2>Analyzed source</h2>
-                <pre id="result-code" aria-label="Analyzed C source"></pre>
+                <pre id="result-code" tabindex="0" aria-label="Analyzed C source"></pre>
               </article>
               <article id="fix" class="panel fix" hidden>
                 <div class="card-heading"><h2>Suggested fix</h2><button id="copy-fix" class="button secondary small"
@@ -141,8 +147,13 @@
             <article class="panel result-notes">
               <span class="guide-icon" aria-hidden="true">i</span>
               <h2 id="notes-title"></h2>
-              <p id="notes-detail"></p>
-              <div id="evidence" hidden><h3>Source referenced by Phi-3 Mini</h3><ul id="evidence-list"></ul></div>
+              <p id="notes-detail" role="status"></p>
+              <div id="guidance-progress" class="guidance-progress" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <button id="cancel-guidance" class="button secondary small" type="button">Stop guidance</button>
+              </div>
+              <button id="refresh-guidance" class="button secondary small" type="button" hidden>Refresh guidance status</button>
+              <div id="evidence" hidden><h3>Referenced source excerpts</h3><ul id="evidence-list"></ul></div>
               <div class="limit-note"><h3>Review before relying on this result</h3>
                 <p>The score is an uncalibrated model output. A scan can miss issues or flag code that is sound.</p></div>
             </article>
@@ -179,6 +190,32 @@
               <tbody id="history-rows"></tbody></table>
             <div class="pagination"><button id="prev-page" type="button" class="button secondary small">Previous</button>
               <span id="page-range"></span><button id="next-page" type="button" class="button secondary small">Next</button></div>
+          </div>
+        </section>
+        <section id="model" hidden aria-labelledby="model-heading">
+          <div class="heading">
+            <div><h1 id="model-heading" tabindex="-1">Model information</h1>
+              <p>Active checkpoint, evaluation results and limitations.</p></div>
+          </div>
+          <div id="model-notice" class="notice" role="status" hidden></div>
+          <div id="model-cards" class="model-grid" hidden>
+            <article class="panel model-card">
+              <h2>Active checkpoint</h2>
+              <dl id="model-metadata" class="model-details"></dl>
+            </article>
+            <article class="panel model-card model-eval">
+              <h2>Evaluation</h2>
+              <div id="model-evaluations"></div>
+              <h3>Provisional SRS targets</h3>
+              <p>F1 of at least 0.70 and a false-positive rate of at most 25%.</p>
+            </article>
+            <article class="panel model-card model-limits">
+              <h2>How to interpret a result</h2>
+              <p>The score is an uncalibrated signal for one function. A low score can miss a vulnerability.
+                A high score calls for review. Check relevant callers, headers and project context separately.</p>
+              <p>Highlighted excerpts are matched to the submitted source. Phi-3 Mini offers review hypotheses and
+                remediation guidance for flagged results.</p>
+            </article>
           </div>
         </section>
       </main>

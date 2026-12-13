@@ -126,6 +126,9 @@ def test_desktop_figma_states_and_history(tmp_path, theme):
         expect(page.get_by_text("review.c", exact=True)).not_to_be_visible()
         upload.set_input_files({"name": "review.c", "mimeType": "text/plain", "buffer": REVIEW.encode()})
         expect(page.get_by_text("review.c", exact=True)).to_be_visible()
+        page.get_by_text("File preview", exact=True).click()
+        expect(page.get_by_label("C file preview")).to_contain_text("strcpy")
+        page.get_by_text("File preview", exact=True).click()
         capture("P02-upload")
         gate.clear()
         analyze.click()
@@ -180,7 +183,37 @@ def test_desktop_figma_states_and_history(tmp_path, theme):
         analyze.click()
         page.get_by_role("button", name="Cancel scan").click()
         expect(page.get_by_role("heading", name="Scan cancelled")).to_be_visible()
+        page.get_by_role("link", name="Model information").click()
+        expect(page.get_by_role("heading", name="Active checkpoint")).to_be_visible()
+        expect(page.locator("#model-metadata").get_by_text("fixture-model", exact=True)).to_be_visible()
+        expect(page.get_by_text("Held-out metrics for this checkpoint are unavailable.")).to_be_visible()
+        capture("model-information")
         assert not errors
+        browser.close()
+
+
+@pytest.mark.browser
+def test_prediction_visible_during_guidance_and_persists_when_stopped(tmp_path):
+    class PendingReport(FixtureReport):
+        def explain(self, source, prediction, cancel):
+            cancel.wait(15)
+            raise Cancelled()
+
+    repo = Repository(tmp_path / "guidance.db")
+    service = ScanService(TreeExtractor(), FixtureModel(), PendingReport(), repo)
+    with browser_server(service) as url, sync_playwright() as playwright:
+        browser = launch(playwright)
+        page = browser.new_page()
+        page.goto(url)
+        page.get_by_role("textbox", name="C source code").fill(REVIEW)
+        page.get_by_role("button", name="Analyze code").click()
+        expect(page.get_by_role("heading", name="Potentially vulnerable")).to_be_visible()
+        expect(page.get_by_role("heading", name="Guidance pending")).to_be_visible()
+        page.get_by_role("button", name="Stop guidance").click()
+        expect(page.get_by_role("heading", name="Guidance stopped")).to_be_visible()
+        page.reload()
+        expect(page.get_by_role("heading", name="Potentially vulnerable")).to_be_visible()
+        expect(page.get_by_role("heading", name="Guidance stopped")).to_be_visible()
         browser.close()
 
 
@@ -201,4 +234,8 @@ def test_narrow_layout(tmp_path):
         expect(page.get_by_text("No scans yet")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.screenshot(path=directory / "P08-empty-history.png", full_page=True)
+        page.get_by_role("link", name="Model information").click()
+        expect(page.get_by_role("heading", name="Active checkpoint")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path=directory / "model-information.png", full_page=True, animations="disabled")
         browser.close()
