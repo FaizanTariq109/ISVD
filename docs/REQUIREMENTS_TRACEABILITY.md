@@ -19,7 +19,7 @@ The implementation references SRS v1.0. Test status reflects current observed ev
 | NFR-01 | Typed input, graph, model and timeout failures | Unit, API and browser tests | Passed |
 | NFR-02 | Foreign keys, transactions, delete cascade | SQLite test with rollback and table assertions | Passed |
 | NFR-03 | Deterministic eval-mode score | Inference parity test with actual safetensors | Passed |
-| NFR-04 | 64 KiB bound, timeouts and latency | Bounds tested. Detection median 1.78 s and p95 1.93 s over 20. Flagged timing pending. | Partial |
+| NFR-04 | 64 KiB bound, timeouts and latency | Bounds tested. Detection median 1.78 s and p95 1.93 s over 20. Flagged median 38.38 s and p95 54.10 s over 20, including two explanation timeouts with preserved predictions. | Passed on measured workloads |
 | NFR-05 | Held-out score and baseline | Reported F1 0.3668 and FPR 0.2590. Both provisional targets missed. | Partial |
 | NFR-06 | Five actual usability participants | Task protocol in the user and viva guide. Participants pending. | Blocked |
 | NFR-07 | Text and color states, accessible controls, confirmation | Both themes and narrow browser fixtures | Passed |

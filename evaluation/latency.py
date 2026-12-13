@@ -26,6 +26,30 @@ def summarize(values):
             "p95": float(np.percentile(values, 95)) if values else None}
 
 
+def measurement(dataset_id, saved, job, elapsed):
+    explanation = saved["explanation"]
+    return {"dataset_id": dataset_id, "flagged": saved["flagged"],
+            "explanation": explanation["status"], "reason": explanation.get("reason"),
+            "elapsed": round(elapsed, 4), "stage_seconds": job["stage_seconds"]}
+
+
+def summarize_measurements(measurements, explanations_enabled):
+    available = [row for row in measurements if row["explanation"] == "available"]
+    return {
+        "detection_seconds": summarize([
+            row["stage_seconds"]["graph"] + row["stage_seconds"]["classification"] for row in measurements
+        ]),
+        "flagged_e2e_seconds": summarize([
+            row["elapsed"] for row in measurements if row["flagged"] and explanations_enabled
+        ]),
+        "flagged_available_e2e_seconds": summarize([
+            row["elapsed"] for row in available if row["flagged"] and explanations_enabled
+        ]),
+        "explanation_available": len(available),
+        "unavailable_reasons": Counter(row["reason"] for row in measurements if row["reason"]),
+    }
+
+
 def wait_for(service, key):
     deadline = monotonic() + 105
     while monotonic() < deadline:
@@ -93,11 +117,7 @@ def main():
                 if job["status"] != "completed":
                     continue
                 saved = repository.get(job["id"])
-                measurements.append({"dataset_id": dataset_id, "flagged": saved["flagged"],
-                                     "explanation": saved["explanation"]["status"],
-                                     "reason": saved["explanation"].get("reason"),
-                                     "elapsed": round(monotonic() - started, 4),
-                                     **job["stage_seconds"]})
+                measurements.append(measurement(dataset_id, saved, job, monotonic() - started))
                 explanation_status = saved["explanation"]["status"]
                 reason = saved["explanation"].get("reason", "")
                 print(f"Measured {i}/{len(chosen) - 1}: {job['stage_seconds']}, "
@@ -106,13 +126,7 @@ def main():
             service.close()
     result = {"requested": args.count, "completed": len(measurements), "statuses": statuses,
               "model_version": model.version, "local_explanation_enabled": args.explain,
-              "detection_seconds": summarize([row["graph"] + row["classification"] for row in measurements]),
-              "flagged_e2e_seconds": summarize([row["elapsed"] for row in measurements
-                                                if row["flagged"] and args.explain]),
-              "flagged_available_e2e_seconds": summarize([row["elapsed"] for row in measurements
-                                                          if row["explanation"] == "available"]),
-              "explanation_available": sum(row["explanation"] == "available" for row in measurements),
-              "unavailable_reasons": Counter(row["reason"] for row in measurements if row["reason"]),
+              **summarize_measurements(measurements, args.explain),
               "samples": measurements}
     write_json(args.output, result)
     print(json.dumps({key: value for key, value in result.items() if key != "samples"}, indent=2), flush=True)
