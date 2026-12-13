@@ -1,0 +1,132 @@
+{
+  "manifest_sha256": "a843b93496af4771b5d06db6b2488af4936b3bf5dbb1da2f9c75e2b6866caa6c",
+  "partition": "validation",
+  "runs": [
+    {
+      "metrics": {
+        "accuracy": 0.5695983379501385,
+        "confusion_matrix": {
+          "fn": 870,
+          "fp": 373,
+          "tn": 1181,
+          "tp": 464
+        },
+        "count": 2888,
+        "f1": 0.4274527867342239,
+        "fnr": 0.6521739130434783,
+        "fpr": 0.24002574002574004,
+        "negative": 1554,
+        "positive": 1334,
+        "pr_auc_average_precision": 0.5268209417803809,
+        "precision": 0.5543608124253285,
+        "recall": 0.34782608695652173,
+        "roc_auc": 0.5641805062719605
+      },
+      "name": "ggnn-c9fad8d4f95d",
+      "seconds": 5.119,
+      "slices": {
+        "nodes": {
+          "128_or_more": {
+            "accuracy": 0.5389386629910407,
+            "confusion_matrix": {
+              "fn": 463,
+              "fp": 206,
+              "tn": 553,
+              "tp": 229
+            },
+            "count": 1451,
+            "f1": 0.40638864241348716,
+            "fnr": 0.6690751445086706,
+            "fpr": 0.27140974967061926,
+            "negative": 759,
+            "positive": 692,
+            "pr_auc_average_precision": 0.5134913754485184,
+            "precision": 0.5264367816091954,
+            "recall": 0.3309248554913295,
+            "roc_auc": 0.539219158156077
+          },
+          "32_to_127": {
+            "accuracy": 0.5914467697907189,
+            "confusion_matrix": {
+              "fn": 315,
+              "fp": 134,
+              "tn": 462,
+              "tp": 188
+            },
+            "count": 1099,
+            "f1": 0.45575757575757575,
+            "fnr": 0.6262425447316103,
+            "fpr": 0.22483221476510068,
+            "negative": 596,
+            "positive": 503,
+            "pr_auc_average_precision": 0.5445989605406882,
+            "precision": 0.5838509316770186,
+            "recall": 0.37375745526838966,
+            "roc_auc": 0.5683833242157791
+          },
+          "under_32": {
+            "accuracy": 0.6301775147928994,
+            "confusion_matrix": {
+              "fn": 92,
+              "fp": 33,
+              "tn": 166,
+              "tp": 47
+            },
+            "count": 338,
+            "f1": 0.4292237442922374,
+            "fnr": 0.6618705035971223,
+            "fpr": 0.1658291457286432,
+            "negative": 199,
+            "positive": 139,
+            "pr_auc_average_precision": 0.5130555714080417,
+            "precision": 0.5875,
+            "recall": 0.3381294964028777,
+            "roc_auc": 0.6124145909403131
+          }
+        },
+        "project": {
+          "FFmpeg": {
+            "accuracy": 0.5380667236954663,
+            "confusion_matrix": {
+              "fn": 375,
+              "fp": 165,
+              "tn": 394,
+              "tp": 235
+            },
+            "count": 1169,
+            "f1": 0.46534653465346537,
+            "fnr": 0.6147540983606558,
+            "fpr": 0.295169946332737,
+            "negative": 559,
+            "positive": 610,
+            "pr_auc_average_precision": 0.570947607712705,
+            "precision": 0.5875,
+            "recall": 0.38524590163934425,
+            "roc_auc": 0.5407695240329629
+          },
+          "qemu": {
+            "accuracy": 0.5910413030831879,
+            "confusion_matrix": {
+              "fn": 495,
+              "fp": 208,
+              "tn": 787,
+              "tp": 229
+            },
+            "count": 1719,
+            "f1": 0.3944875107665805,
+            "fnr": 0.6837016574585635,
+            "fpr": 0.20904522613065327,
+            "negative": 995,
+            "positive": 724,
+            "pr_auc_average_precision": 0.48942761380970745,
+            "precision": 0.5240274599542334,
+            "recall": 0.31629834254143646,
+            "roc_auc": 0.5626842777423027
+          }
+        }
+      },
+      "threshold": 0.59,
+      "weights_sha256": "c9fad8d4f95df338cfb89890da511eb97ea8418a187d4a3b7a76c041cb2c2e2f"
+    }
+  ]
+}

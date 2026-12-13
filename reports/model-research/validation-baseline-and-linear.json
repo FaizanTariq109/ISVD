@@ -1,0 +1,260 @@
+{
+  "manifest_sha256": "a843b93496af4771b5d06db6b2488af4936b3bf5dbb1da2f9c75e2b6866caa6c",
+  "partition": "validation",
+  "runs": [
+    {
+      "metrics": {
+        "accuracy": 0.5571329639889196,
+        "confusion_matrix": {
+          "fn": 903,
+          "fp": 376,
+          "tn": 1178,
+          "tp": 431
+        },
+        "count": 2888,
+        "f1": 0.40261560018682857,
+        "fnr": 0.676911544227886,
+        "fpr": 0.24195624195624196,
+        "negative": 1554,
+        "positive": 1334,
+        "pr_auc_average_precision": 0.5107862432497694,
+        "precision": 0.5340768277571252,
+        "recall": 0.3230884557721139,
+        "roc_auc": 0.5604965374455629
+      },
+      "name": "ggnn-4ef74e331928",
+      "seconds": 8.466,
+      "slices": {
+        "nodes": {
+          "128_or_more": {
+            "accuracy": 0.5472088215024121,
+            "confusion_matrix": {
+              "fn": 372,
+              "fp": 285,
+              "tn": 474,
+              "tp": 320
+            },
+            "count": 1451,
+            "f1": 0.49344641480339246,
+            "fnr": 0.5375722543352601,
+            "fpr": 0.37549407114624506,
+            "negative": 759,
+            "positive": 692,
+            "pr_auc_average_precision": 0.5222785287474847,
+            "precision": 0.5289256198347108,
+            "recall": 0.4624277456647399,
+            "roc_auc": 0.5620473394411569
+          },
+          "32_to_127": {
+            "accuracy": 0.5550500454959054,
+            "confusion_matrix": {
+              "fn": 404,
+              "fp": 85,
+              "tn": 511,
+              "tp": 99
+            },
+            "count": 1099,
+            "f1": 0.28820960698689957,
+            "fnr": 0.8031809145129225,
+            "fpr": 0.14261744966442952,
+            "negative": 596,
+            "positive": 503,
+            "pr_auc_average_precision": 0.5067290743548682,
+            "precision": 0.5380434782608695,
+            "recall": 0.19681908548707752,
+            "roc_auc": 0.5524787516511669
+          },
+          "under_32": {
+            "accuracy": 0.606508875739645,
+            "confusion_matrix": {
+              "fn": 127,
+              "fp": 6,
+              "tn": 193,
+              "tp": 12
+            },
+            "count": 338,
+            "f1": 0.15286624203821655,
+            "fnr": 0.9136690647482014,
+            "fpr": 0.03015075376884422,
+            "negative": 199,
+            "positive": 139,
+            "pr_auc_average_precision": 0.4621391501957144,
+            "precision": 0.6666666666666666,
+            "recall": 0.08633093525179857,
+            "roc_auc": 0.5282527746646903
+          }
+        },
+        "project": {
+          "FFmpeg": {
+            "accuracy": 0.5466210436270317,
+            "confusion_matrix": {
+              "fn": 297,
+              "fp": 233,
+              "tn": 326,
+              "tp": 313
+            },
+            "count": 1169,
+            "f1": 0.5415224913494809,
+            "fnr": 0.48688524590163934,
+            "fpr": 0.41681574239713776,
+            "negative": 559,
+            "positive": 610,
+            "pr_auc_average_precision": 0.5598817007397391,
+            "precision": 0.5732600732600732,
+            "recall": 0.5131147540983606,
+            "roc_auc": 0.5578286753277222
+          },
+          "qemu": {
+            "accuracy": 0.564281559045957,
+            "confusion_matrix": {
+              "fn": 606,
+              "fp": 143,
+              "tn": 852,
+              "tp": 118
+            },
+            "count": 1719,
+            "f1": 0.23959390862944163,
+            "fnr": 0.8370165745856354,
+            "fpr": 0.14371859296482412,
+            "negative": 995,
+            "positive": 724,
+            "pr_auc_average_precision": 0.4445945456842144,
+            "precision": 0.4521072796934866,
+            "recall": 0.16298342541436464,
+            "roc_auc": 0.528364890752103
+          }
+        }
+      },
+      "threshold": 0.53,
+      "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+    },
+    {
+      "iterations": 57,
+      "metrics": {
+        "accuracy": 0.5560941828254847,
+        "confusion_matrix": {
+          "fn": 915,
+          "fp": 367,
+          "tn": 1187,
+          "tp": 419
+        },
+        "count": 2888,
+        "f1": 0.39528301886792455,
+        "fnr": 0.6859070464767616,
+        "fpr": 0.23616473616473616,
+        "negative": 1554,
+        "positive": 1334,
+        "pr_auc_average_precision": 0.5145679888078505,
+        "precision": 0.5330788804071247,
+        "recall": 0.3140929535232384,
+        "roc_auc": 0.5613882248065157
+      },
+      "name": "graph-motif-linear",
+      "process_rss_mib": 2116.6,
+      "seconds": 52.477,
+      "slices": {
+        "nodes": {
+          "128_or_more": {
+            "accuracy": 0.538249483115093,
+            "confusion_matrix": {
+              "fn": 424,
+              "fp": 246,
+              "tn": 513,
+              "tp": 268
+            },
+            "count": 1451,
+            "f1": 0.4444444444444444,
+            "fnr": 0.6127167630057804,
+            "fpr": 0.3241106719367589,
+            "negative": 759,
+            "positive": 692,
+            "pr_auc_average_precision": 0.5243325119665613,
+            "precision": 0.5214007782101168,
+            "recall": 0.3872832369942196,
+            "roc_auc": 0.5508664808426056
+          },
+          "32_to_127": {
+            "accuracy": 0.5586897179253867,
+            "confusion_matrix": {
+              "fn": 374,
+              "fp": 111,
+              "tn": 485,
+              "tp": 129
+            },
+            "count": 1099,
+            "f1": 0.3472409152086137,
+            "fnr": 0.7435387673956262,
+            "fpr": 0.18624161073825504,
+            "negative": 596,
+            "positive": 503,
+            "pr_auc_average_precision": 0.5049112925897872,
+            "precision": 0.5375,
+            "recall": 0.25646123260437376,
+            "roc_auc": 0.5513346097909189
+          },
+          "under_32": {
+            "accuracy": 0.6242603550295858,
+            "confusion_matrix": {
+              "fn": 117,
+              "fp": 10,
+              "tn": 189,
+              "tp": 22
+            },
+            "count": 338,
+            "f1": 0.2573099415204678,
+            "fnr": 0.841726618705036,
+            "fpr": 0.05025125628140704,
+            "negative": 199,
+            "positive": 139,
+            "pr_auc_average_precision": 0.5233181602568637,
+            "precision": 0.6875,
+            "recall": 0.15827338129496402,
+            "roc_auc": 0.5894580817757854
+          }
+        },
+        "project": {
+          "FFmpeg": {
+            "accuracy": 0.514114627887083,
+            "confusion_matrix": {
+              "fn": 352,
+              "fp": 216,
+              "tn": 343,
+              "tp": 258
+            },
+            "count": 1169,
+            "f1": 0.47601476014760147,
+            "fnr": 0.5770491803278689,
+            "fpr": 0.38640429338103754,
+            "negative": 559,
+            "positive": 610,
+            "pr_auc_average_precision": 0.5623356844099356,
+            "precision": 0.5443037974683544,
+            "recall": 0.42295081967213116,
+            "roc_auc": 0.5371550485351476
+          },
+          "qemu": {
+            "accuracy": 0.5846422338568935,
+            "confusion_matrix": {
+              "fn": 563,
+              "fp": 151,
+              "tn": 844,
+              "tp": 161
+            },
+            "count": 1719,
+            "f1": 0.3108108108108108,
+            "fnr": 0.7776243093922652,
+            "fpr": 0.15175879396984926,
+            "negative": 995,
+            "positive": 724,
+            "pr_auc_average_precision": 0.4644136028124401,
+            "precision": 0.5160256410256411,
+            "recall": 0.2223756906077348,
+            "roc_auc": 0.5490747938587968
+          }
+        }
+      },
+      "threshold": 0.57,
+      "training_count": 16035
+    }
+  ]
+}

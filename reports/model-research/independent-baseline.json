@@ -1,0 +1,41 @@
+{
+  "attempted": 1536,
+  "cohort_sha256": "0fd9eb34a9f13fb66115e0ac899207a7c65ec303b6fa09a120b83ce52b3ff770",
+  "counts": {
+    "conflicting_normalized_clone": 9,
+    "devign_clone": 103,
+    "devign_project_or_commit": 445,
+    "duplicate_normalized_clone": 771,
+    "outside_c_file_scope": 9715,
+    "raw": 24788,
+    "unsupported_c": 7479,
+    "unsupported_graph": 25
+  },
+  "eligible": 6266,
+  "ggnn": {
+    "accuracy": 0.8623428193249504,
+    "confusion_matrix": {
+      "fn": 25,
+      "fp": 183,
+      "tn": 1297,
+      "tp": 6
+    },
+    "count": 1511,
+    "f1": 0.05454545454545454,
+    "fnr": 0.8064516129032258,
+    "fpr": 0.12364864864864865,
+    "negative": 1480,
+    "positive": 31,
+    "pr_auc_average_precision": 0.04084389687453842,
+    "precision": 0.031746031746031744,
+    "recall": 0.1935483870967742,
+    "roc_auc": 0.7006320836965998
+  },
+  "model_version": "ggnn-4ef74e331928",
+  "project_count": 84,
+  "protocol": "primevul-c-project-disjoint-v1",
+  "schema": "joern-4.0.707-ast-cfg-v1",
+  "source_sha256": "c9dcab5ee897da36eccf0dbb3b510de2dab66a7dec681af29a7a28c8a53331c4",
+  "threshold": 0.53,
+  "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+}

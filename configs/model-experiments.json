@@ -1,0 +1,15 @@
+{
+  "pilot_selection": "data/joern-4096.json",
+  "epochs": 7,
+  "patience": 3,
+  "threads": 4,
+  "batch_size": 32,
+  "seed": 2026,
+  "variants": {
+    "reference": [],
+    "compact": ["--hidden", "32", "--steps", "2", "--dropout", "0.35", "--lr", "0.0015"],
+    "attention-focal": ["--hidden", "48", "--steps", "4", "--pooling", "attention-max", "--dropout", "0.35", "--lr", "0.0007", "--focal-gamma", "1.5", "--class-weight", "none", "--schedule", "decay"],
+    "context": ["--hidden", "32", "--steps", "2", "--context-width", "256", "--dropout", "0.35", "--lr", "0.001"],
+    "context-order": ["--hidden", "48", "--steps", "3", "--context-width", "512", "--source-order", "--pooling", "attention-max", "--dropout", "0.3", "--lr", "0.0008", "--schedule", "decay"]
+  }
+}
