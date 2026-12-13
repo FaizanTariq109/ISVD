@@ -1,5 +1,13 @@
 # Overnight report
 
+## 14 December 2026 continuation
+
+- Restored the local hybrid app and Phi-3 Mini after the machine session changed. The app is on [127.0.0.1:8765](http://127.0.0.1:8765) with the frozen `ggnn-4ef74e331928` checkpoint and all three static detectors configured. The previous hybrid milestone and independent evaluation were pushed at `2a386e3`.
+- The matched Devign dependency study used 1,023 training and 256 validation graphs. Adding typed dependencies changed GGNN F1 from 0.3696 to 0.3587 and ROC-AUC from 0.5352 to 0.5444. The experimental checkpoint was tested in a separate localhost process with its own history. [Experimental results](HYBRID_DETECTION_REPORT.md#14-december-representation-follow-up)
+- Clang completed 3 of 48 sampled Devign validation functions and lacked project declarations or types on 45. The result panel now shows the context limitation while keeping the other detector results available. The audit log is `.tools/dec14-clang-context-audit.log`.
+- The complete current suite passed 52 tests in 160.43 seconds with two dependency warnings. The baseline GGNN and analyzers were available on loopback after the update. The test log is `.tools/dec14-final-verified-suite.log`.
+- The checksum-verified UniXcoder CPU probe completed on 384 training and 192 validation examples. The encoder-only configuration achieved 0.4234 F1 and 0.2150 FPR. The combined graph/encoder configuration achieved 0.3609 F1 and 0.2243 FPR. The benchmarks used validation only. Evidence is `reports/hybrid/unixcoder-graph-probe.json` and `.tools/dec14-unixcoder-probe.log`.
+
 ## Hybrid detection follow-up
 
 - Started from `106d9eb` and preserved the frozen GGNN and its earlier results. Exact replay from read-only history reproduced eight scores and all AST/CFG graphs. Native analyzers and contract checks recovered four reported misses and kept all four safer cases below review. These cases guided development.

@@ -14,6 +14,8 @@ from isvd.graph import EDGE_KINDS, Graph, GraphError, GraphNode
 
 FEATURE_VERSION = "isvd-node-kind-token-v1"
 CONTEXT_FEATURE_VERSION = "isvd-structural-context-v2"
+DEPENDENCY_FEATURE_VERSION = "isvd-dependency-relations-v3"
+DEPENDENCY_RELATIONS = ("REACHING_DEF", "REACHING_DEF_REVERSE", "CDG", "CDG_REVERSE")
 NODE_NUMERIC_WIDTH = 4
 _LIBRARY_NAMES = frozenset({
     "memcpy", "memmove", "memset", "strlen", "strcpy", "strncpy", "strcat", "strncat",
@@ -44,7 +46,7 @@ def _hash(signature: tuple[str, ...]) -> int:
     return int.from_bytes(blake2b("\x1f".join(signature).encode(), digest_size=8).digest(), "little")
 
 
-def structural_context(graph: Graph, width: int) -> tuple[torch.Tensor, torch.Tensor]:
+def structural_context(graph: Graph, width: int, include_dependencies: bool = False) -> tuple[torch.Tensor, torch.Tensor]:
     """Hash typed node and edge motifs and encode local degree and position."""
     bins = [0.0] * width
     incoming = [0] * len(graph.nodes)
@@ -53,7 +55,7 @@ def structural_context(graph: Graph, width: int) -> tuple[torch.Tensor, torch.Te
     tokens = [node_token(node) for node in graph.nodes]
     for node, token in zip(graph.nodes, tokens, strict=True):
         bins[_hash(("node", node.kind, token)) % width] += 1
-    for source, target, kind in graph.edges:
+    for source, target, kind in graph.edges + (graph.dependencies if include_dependencies else []):
         a, b = graph.nodes[source], graph.nodes[target]
         bins[_hash((kind, a.kind, tokens[source], b.kind, tokens[target])) % width] += 1
         outgoing[source] += 1
@@ -85,46 +87,57 @@ class Features:
     tokens: dict[str, int]
     context_width: int = 0
     source_order: bool = False
+    dependencies: bool = False
 
     @property
     def version(self) -> str:
+        if self.dependencies:
+            return DEPENDENCY_FEATURE_VERSION
         return CONTEXT_FEATURE_VERSION if self.context_width or self.source_order else FEATURE_VERSION
 
     @property
     def relations(self) -> int:
-        return len(EDGE_KINDS) + 2 * self.source_order
+        return len(EDGE_KINDS) + len(DEPENDENCY_RELATIONS) * self.dependencies + 2 * self.source_order
 
     @classmethod
-    def fit(cls, graphs: list[Graph], context_width: int = 0, source_order: bool = False) -> "Features":
+    def fit(cls, graphs: list[Graph], context_width: int = 0, source_order: bool = False,
+            *, dependencies: bool = False) -> "Features":
         if not graphs or len({graph.schema for graph in graphs}) != 1:
             raise GraphError("Feature fitting requires training graphs with one common schema.")
+        if dependencies and not all(graph.dependencies_ready for graph in graphs):
+            raise GraphError("Training requires a complete Joern dependency overlay.")
         kinds = sorted({node.kind for graph in graphs for node in graph.nodes} - set(_SPECIAL))
         counts = Counter(node_token(node) for graph in graphs for node in graph.nodes)
         eligible = [(token, count) for token, count in counts.items() if count >= 2 and token not in _SPECIAL]
         tokens = [word for word, _ in sorted(eligible, key=lambda row: (-row[1], row[0]))[:2046]]
         return cls(graphs[0].schema, {key: index for index, key in enumerate((*_SPECIAL, *kinds))},
-                   {key: index for index, key in enumerate((*_SPECIAL, *tokens))}, context_width, source_order)
+                   {key: index for index, key in enumerate((*_SPECIAL, *tokens))}, context_width, source_order,
+                   dependencies)
 
     def encode(self, graph: Graph, label: int | None = None) -> Data:
         graph.check()
         if graph.schema != self.schema:
             raise GraphError("The graph schema does not match the model checkpoint.")
+        if self.dependencies and not graph.dependencies_ready:
+            raise GraphError("This model requires the Joern dependency overlay.")
         x = [(self.kinds.get(node.kind, 0), self.tokens.get(node_token(node), 0)) for node in graph.nodes]
         edge_index = []
         edge_type = []
-        for source, target, kind in graph.edges:
-            relation = EDGE_KINDS.index(kind)
+        kinds = EDGE_KINDS + (DEPENDENCY_RELATIONS if self.dependencies else ())
+        edges = graph.edges + (graph.dependencies if self.dependencies else [])
+        for source, target, kind in edges:
+            relation = kinds.index(kind)
             edge_index.extend(((source, target), (target, source)))
             edge_type.extend((relation, relation + 1))
         if self.source_order:
             for source, target in source_order_edges(graph):
                 edge_index.extend(((source, target), (target, source)))
-                edge_type.extend((len(EDGE_KINDS), len(EDGE_KINDS) + 1))
+                edge_type.extend((len(kinds), len(kinds) + 1))
         data = Data(x=torch.tensor(x, dtype=torch.long),
                     edge_index=torch.tensor(edge_index, dtype=torch.long).t().contiguous(),
                     edge_type=torch.tensor(edge_type, dtype=torch.long), num_nodes=len(x))
         if self.context_width:
-            data.numeric, data.context = structural_context(graph, self.context_width)
+            data.numeric, data.context = structural_context(graph, self.context_width, self.dependencies)
         if label is not None:
             data.y = torch.tensor([label], dtype=torch.float32)
         return data

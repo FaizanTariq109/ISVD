@@ -1,5 +1,12 @@
 # Progress
 
+## 14 December 2026 hybrid continuation
+
+- Recovered the finished 51-test suite and the real hybrid browser replay from the checkpoint. The 188 reserved test functions remain consumed. The next experiment compares native Joern dependency relations against AST/CFG alone, with a matched, fixed Devign train/validation selection and the same compact GGNN configuration. No holdout will be opened or checkpoint promoted during this comparison.
+- Both compact GGNN fits completed. F1 was 0.3696 with AST/CFG and 0.3587 with the dependency relations at FPR 0.2148 and 0.2222 respectively. A real isolated localhost instance loaded and used the experimental checkpoint. The next comparison uses Microsoft's C-aware UniXcoder snapshot and matched graph motifs on the existing CodeBERT train and validation sample. The pinned download log is `.tools/unixcoder-transfer.log`.
+- Added a private-data-free Clang diagnostic for missing project types and showed it under the relevant detector. A 48-function Devign validation audit counted 45 missing-context failures. The latest full Windows suite passed 52 tests, and the restored hybrid app health check passed at port 8765.
+- The local UniXcoder probe finished. On the shared 192-function validation sample, encoder-only F1 was 0.4234, graph-only F1 was 0.3485 and combined F1 was 0.3609. The independent evaluation was left closed and no research weights were promoted.
+
 ## Hybrid detection follow-up
 
 - Resumed the verified development branch at `106d9eb`. Matched the eight consecutive manual C scans in `.runtime/history.sqlite3` read-only. AST and CFG extraction and the GGNN reproduced all eight stored scores exactly. No submitted source or scan IDs are staged for Git.

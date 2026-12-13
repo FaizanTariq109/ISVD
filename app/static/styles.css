@@ -163,6 +163,7 @@ progress::-webkit-progress-value { background:var(--accent-fill); border-radius:
 .detector-status,.detector-findings { padding:0; list-style:none; margin:12px 0 0 }
 .detector-status { display:flex; flex-wrap:wrap; gap:6px }
 .detector-status li { font-size:12px; border:1px solid var(--line); padding:3px 8px; border-radius:6px }
+.detector-status small { display:block; color:var(--muted); max-width:34ch; margin-top:2px }
 .detector-findings li { border-top:1px solid var(--line); padding:10px 0 }
 .finding-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
 .detector-findings code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0; color:var(--code) }

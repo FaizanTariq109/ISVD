@@ -1,6 +1,6 @@
 # ISVD verification
 
-The hybrid milestone passed 51 tests. Its real browser replay verified separate detection evidence, source-line navigation, both themes, invalid-input rejection and clipboard parity with grounded local guidance. See [Hybrid detection](../HYBRID_DETECTION_REPORT.md#application-verification).
+The 14 December continuation passed 52 tests. It verified typed Joern checkpoint compatibility, a real Clang result and a missing-project declaration diagnostic. The earlier real browser replay verified separate detection evidence, source-line navigation, both themes, invalid-input rejection and clipboard parity with grounded local guidance. See [Hybrid detection](../HYBRID_DETECTION_REPORT.md#application-verification).
 
 | Check | Command | Evidence |
 | --- | --- | --- |

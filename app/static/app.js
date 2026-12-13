@@ -465,6 +465,7 @@ function showDetectors(data) {
   $("detector-status").replaceChildren(...coverage.map(([name, status, note]) => {
     const item = element("li", `${name} · ${status}`);
     item.title = note;
+    if (status !== "complete" && note) item.append(element("small", note));
     return item;
   }));
   $("detector-findings").replaceChildren(...details.findings.map((finding) => {

@@ -4,6 +4,13 @@
 
 After creating the audited split and baseline graph selection, build the current Joern bridge with `scripts/setup.ps1 -Development` on Windows or `bash scripts/setup.sh` on Linux. Run `python -m evaluation.dependency_probe --output reports/hybrid/dependency-probe.json` in the installed environment. It caches a new layered graph selection, fits both tested representations on the same training functions and chooses cutoffs on the same validation set. Neither of the final PrimeVul strata participates. `--train-count` and `--validation-count` bound the experiment.
 
+The larger GGNN ablation uses a matched export from the same data. Both weights remain in the ignored artifact directory. Use `--dependencies` for a GGNN checkpoint trained with auxiliary relations. Its training selection and inference graphs both require the declared dependency layer.
+
+~~~powershell
+.venv/Scripts/python.exe -m evaluation.dependency_probe --train-count 1024 --validation-count 256 --export-selection data/dependency-ggnn-selection.json --output reports/hybrid/dependency-motifs-larger.json
+.venv/Scripts/python.exe -m training.experiments --config configs/dependency-ablation.json --output artifacts/hybrid/dependency-ablation
+~~~
+
 For an authenticated free Colab runtime, open [ISVD_Training.ipynb](../training/ISVD_Training.ipynb) and run setup through the audited graph selection. The notebook checks out `development`. Set `RUN_DEPENDENCY_PROBE = True` and run the optional comparison cell. It uses the notebook’s active environment and selection paths. The probe is CPU-compatible. For the separate GGNN fit, set `USE_CUDA = True` if the notebook verifies available CUDA. Copy approved aggregates and your private checkpoint back to the workspace. Authentication and free accelerator quota have not been verified. A C-aware frozen encoder such as Microsoft UniXcoder-base-nine remains an experiment candidate. [Colab usage limits](https://research.google.com/colaboratory/faq.html) · [Microsoft UniXcoder](https://github.com/microsoft/CodeBERT/tree/master/UniXcoder)
 
 Use the 27,318-function FFmpeg and QEMU Devign distribution from CodeXGLUE. The dataset fields are id, func, target, project and commit_id. Target true marks a function labeled vulnerable by the dataset. The paper used four projects in its original experiments. This public distribution covers two. The dataset card identifies the Computational Use of Data Agreement. Source files come from upstream open-source projects with their own notices. Download locally and keep raw data, graphs, encoded records and model weights outside Git and public deployment packages. [Devign paper](https://proceedings.neurips.cc/paper/2019/hash/49265d2447bc3bbfe9e76306ce40a31f-Abstract.html) · [Research dataset notes](https://sites.google.com/view/devign/home) · [CodeXGLUE task](https://github.com/microsoft/CodeXGLUE/tree/main/Code-Code/Defect-detection) · [Pinned distribution](https://huggingface.co/datasets/google/code_x_glue_cc_defect_detection/tree/69bd48c03223c2104342acd9a807caf61ac3efb8) · [C-UDA terms](https://spdx.org/licenses/C-UDA-1.0.html)
@@ -65,6 +72,18 @@ foreach ($name in @('config.json','merges.txt','vocab.json','tokenizer_config.js
     if ($LASTEXITCODE) { throw "Download failed for $name" }
 }
 .venv/Scripts/python.exe -c "import runpy, sys; sys.path.append('.tools/codebert-deps'); runpy.run_module('evaluation.codebert_probe', run_name='__main__')" --weights .tools/codebert-base --output reports/model-research/reproduced-codebert.json
+~~~
+
+For the C-aware comparison, use the same dependency directory and download the listed files from the pinned [UniXcoder-base-nine revision](https://huggingface.co/microsoft/unixcoder-base-nine/tree/5f0dc256eb0904af496d427451da5d7f90261676) into `.tools/unixcoder-base-nine`. The checkpoint is about 504 MB and its expected SHA-256 is `e28385bb916434983692dfdd57f5c78c64f92d4a26614965d1e9d150b4a37145`. The probe selects the same 384 training and 192 validation functions as the CodeBERT run, and `--with-graph` compares hashed AST/CFG motifs and a combined feature vector on those same functions.
+
+~~~powershell
+New-Item -ItemType Directory -Force .tools/unixcoder-base-nine
+$base = 'https://huggingface.co/microsoft/unixcoder-base-nine/resolve/5f0dc256eb0904af496d427451da5d7f90261676'
+foreach ($name in @('config.json','merges.txt','vocab.json','tokenizer_config.json','special_tokens_map.json','pytorch_model.bin')) {
+    curl.exe --fail --location --continue-at - "$base/$name" --output ".tools/unixcoder-base-nine/$name"
+    if ($LASTEXITCODE) { throw "Download failed for $name" }
+}
+.venv/Scripts/python.exe -c "import runpy, sys; sys.path.append('.tools/codebert-deps'); runpy.run_module('evaluation.codebert_probe', run_name='__main__')" --encoder unixcoder-nine --with-graph --weights .tools/unixcoder-base-nine --output reports/hybrid/unixcoder-graph-probe.json
 ~~~
 
 ## Cloud workflow

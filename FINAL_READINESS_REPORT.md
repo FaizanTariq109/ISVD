@@ -1,5 +1,9 @@
 # ISVD final readiness report
 
+**14 December continuation.** The current native hybrid app is live on [127.0.0.1:8765](http://127.0.0.1:8765), and 52 tests passed against the updated code. A matched dependency-edge study lowered Devign validation GGNN F1 from 0.3696 to 0.3587 while slightly increasing ROC-AUC. The opt-in dependency checkpoint completed a real local scan. It remains experimental. Clang now identifies missing project context in the result panel. The independent F1 gate remains open. [Representation results](HYBRID_DETECTION_REPORT.md#14-december-representation-follow-up)
+
+On a separate 192-function validation sample, frozen UniXcoder reached 0.4234 F1 and the UniXcoder-plus-graph recipe reached 0.3609. Both remain research results. The previously evaluated independent cohorts stayed closed during the follow-up. [Encoder probe](reports/hybrid/unixcoder-graph-probe.json)
+
 The hybrid follow-up recovered all four reported manual misses and left the four safer manual cases unflagged. Its independent F1 was **0.1818** on the new project subset and **0.2128** on the commit subset, below the provisional **0.70** target. The frozen GGNN performed slightly better on both. The full suite passed **51 tests**, including migration and partial results. The final live browser replay displayed a flagged result in **8.000 seconds**, then delivered source-grounded local guidance. Earlier scores and timing below refer to the preserved GGNN-only baseline. [Hybrid detection report](HYBRID_DETECTION_REPORT.md)
 
 **Status as of 13 December 2026, Asia/Karachi.** The native Windows development build is operational. It supports a local FYP demonstration and documented review. The model quality gate, five-person usability study and Product Owner sign-off remain open.

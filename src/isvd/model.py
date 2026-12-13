@@ -96,6 +96,7 @@ class Predictor:
                     or not 1 <= info["steps"] <= 8 or pooling not in ("mean-max", "attention-max")
                     or not 0 <= dropout < 1 or features.context_width not in (0, 128, 256, 512)
                     or type(features.source_order) is not bool
+                    or type(features.dependencies) is not bool
                     or (info["architecture"] == ARCHITECTURE and (options or features.version != FEATURE_VERSION))):
                 raise ValueError("Unsupported checkpoint metadata")
             for vocab in (features.kinds, features.tokens):
@@ -132,7 +133,8 @@ class Predictor:
 
 def checkpoint_metadata(features: Features, hidden: int, steps: int, threshold: float, digest: str,
                         pooling: str = "mean-max", dropout: float = .2) -> dict:
-    experimental = features.context_width or features.source_order or pooling != "mean-max" or dropout != .2
+    experimental = (features.context_width or features.source_order or features.dependencies
+                    or pooling != "mean-max" or dropout != .2)
     return {"architecture": EXPERIMENT_ARCHITECTURE if experimental else ARCHITECTURE,
             "feature_version": features.version,
             "features": asdict(features), "hidden": hidden, "steps": steps,

@@ -39,6 +39,7 @@ def main():
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     parser.add_argument("--manifest", type=Path, default=ROOT / "data/split.json")
     parser.add_argument("--selection", type=Path, default=ROOT / "data/selection.json")
+    parser.add_argument("--export-selection", type=Path, help="Write matched train and validation graph IDs for a GGNN ablation.")
     parser.add_argument("--train-count", type=int, default=384)
     parser.add_argument("--validation-count", type=int, default=192)
     args = parser.parse_args()
@@ -62,10 +63,19 @@ def main():
             for key in batch:
                 cache_graph(graph_path(folder, key), graphs.get(str(key)))
             print(f"{split} extraction {min(offset + len(batch), len(pending))}/{len(pending)}", flush=True)
-        pairs = [(by_id[key].target, read_graph(graph_path(folder, key))) for key in keys]
-        return [(label, graph) for label, graph in pairs if graph and graph.dependencies_ready]
+        graphs = [(key, read_graph(graph_path(folder, key))) for key in keys]
+        return [(key, graph) for key, graph in graphs if graph and graph.dependencies_ready]
 
-    train, validation = load("train", args.train_count), load("validation", args.validation_count)
+    training_graphs = load("train", args.train_count)
+    validation_graphs = load("validation", args.validation_count)
+    if args.export_selection:
+        args.export_selection.parent.mkdir(parents=True, exist_ok=True)
+        write_json(args.export_selection, {"schema": extractor.schema, "manifest_sha256": index["manifest_sha256"],
+                                          "cache": str(folder.resolve()),
+                                          "available": [key for key, _ in training_graphs + validation_graphs],
+                                          "dependency_layer": "joern-reaching-def-cdg-v1"})
+    train = [(by_id[key].target, graph) for key, graph in training_graphs]
+    validation = [(by_id[key].target, graph) for key, graph in validation_graphs]
     true = np.asarray([label for label, _ in validation])
     hasher = FeatureHasher(n_features=2**16, alternate_sign=False)
     reports = {}

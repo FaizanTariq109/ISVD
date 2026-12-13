@@ -107,9 +107,12 @@ def train(args):
     device = torch.device("cuda" if args.device == "auto" and torch.cuda.is_available()
                           else "cpu" if args.device == "auto" else args.device)
     split, index = load_selection(args.manifest, args.selection)
+    if args.dependencies and index.get("dependency_layer") != "joern-reaching-def-cdg-v1":
+        raise ValueError("Dependency training requires a versioned Joern dependency selection.")
     training = subset(split, index, "train")
     validation = subset(split, index, "validation")
-    features = Features.fit([graph for _, _, graph in training], args.context_width, args.source_order)
+    features = Features.fit([graph for _, _, graph in training], args.context_width, args.source_order,
+                            dependencies=args.dependencies)
     train_items = [features.encode(graph, label) for _, label, graph in training]
     valid_items = [features.encode(graph, label) for _, label, graph in validation]
     positive = sum(label for _, label, _ in training)
@@ -124,7 +127,7 @@ def train(args):
     resume_path = args.output / "training-state.pt"
     best_path = args.output / "model.safetensors"
     metadata_path = args.output / "model.json"
-    defaults = {"context_width": 0, "source_order": False, "pooling": "mean-max",
+    defaults = {"context_width": 0, "source_order": False, "dependencies": False, "pooling": "mean-max",
                 "dropout": .2, "class_weight": "balanced", "focal_gamma": 0.0,
                 "schedule": "constant", "selection_metric": "loss"}
     config = {
@@ -227,6 +230,7 @@ def main():
     parser.add_argument("--selection-metric", choices=("validation-f1", "loss"), default="validation-f1")
     parser.add_argument("--context-width", type=int, choices=(0, 128, 256, 512), default=0)
     parser.add_argument("--source-order", action="store_true")
+    parser.add_argument("--dependencies", action="store_true", help="Include Joern reaching definitions and control dependencies.")
     parser.add_argument("--pooling", choices=("mean-max", "attention-max"), default="mean-max")
     parser.add_argument("--dropout", type=float, default=.2)
     parser.add_argument("--class-weight", choices=("balanced", "none"), default="balanced")

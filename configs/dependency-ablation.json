@@ -1,0 +1,12 @@
+{
+  "pilot_selection": "data/dependency-ggnn-selection.json",
+  "epochs": 12,
+  "patience": 4,
+  "threads": 4,
+  "batch_size": 32,
+  "seed": 2026,
+  "variants": {
+    "ast-cfg": ["--hidden", "32", "--steps", "2", "--dropout", "0.35", "--lr", "0.0015"],
+    "ast-cfg-dependencies": ["--hidden", "32", "--steps", "2", "--dropout", "0.35", "--lr", "0.0015", "--dependencies"]
+  }
+}

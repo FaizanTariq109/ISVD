@@ -56,6 +56,8 @@ The hybrid matched all eight manual C labels during replay, including all four r
 
 Cppcheck and the source-contract checker completed on all 188 reserved cases. On matched support, Cppcheck accounted for the static union’s decisions and the contracts did not fire. Joern rejected one project case and four commit cases. Clang completed on one project case and three commit cases. Coverage was too low to estimate its independent F1. The hybrid recovered zero additional held-out positives and increased false alarms in both strata. Both strata meet the FPR cap at the frozen operating point, and both miss the F1 target of 0.70. [Project aggregate and category counts](reports/hybrid/project-complement.json) · [Commit aggregate and category counts](reports/hybrid/commit-complement.json)
 
+A separate, deterministic Devign validation audit ran Clang on 48 supported functions. It completed three and reported missing project declarations or types on the other 45. The UI now displays this limitation in the detector’s own status using a controlled message. The app avoids inventing missing project types, and the diagnostic change preserves the existing review decision and published holdout scores.
+
 On the commit stratum, the hybrid flagged 0 of 3 annotated use-after-free examples, 0 of 1 double-free examples, 1 of 5 null-dereference examples and 2 of 3 out-of-bounds write examples. These are function-level hits among annotated positives. Multiple categories can apply to one function, and the neural model predicts the review label without identifying a CWE. Static evidence is source-limited by missing build and caller context. PrimeVul commit-based labels can also depend on behavior outside the isolated function.
 
 ![Commit complement precision–recall curve and discrete detector points](reports/hybrid/commit-complement.png)
@@ -66,9 +68,31 @@ The controlled Devign probe trained paired logistic models with the same hashed 
 
 NIST Juliet C/C++ 1.3 provides template families and public-domain/CC0 terms. It is a fit for separate category testing if good/bad siblings and flow variants stay in the same partition. Many cases require shared headers or multiple functions. The full archive transfer could not be verified during this round. Big-Vul links fixes to CVEs and DiverseVul expands repository coverage. Their upstream code and patch-derived labels require license, project, commit and clone checks before use. Neither corpus was fitted or scored here. Microsoft’s C-aware UniXcoder-base-nine is a candidate frozen encoder for a graph-feature comparison. The previous CodeBERT probe and the current local dependency study are the verified runs. [NIST Juliet](https://samate.nist.gov/SARD/test-suites/112) · [Big-Vul dataset](https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset) · [DiverseVul source and paper](https://github.com/wagner-group/diversevul) · [Microsoft UniXcoder](https://github.com/microsoft/CodeBERT/tree/master/UniXcoder)
 
+## 14 December representation follow-up
+
+The matched comparison used 1,023 grouped training functions and 256 validation functions, including 121 validation positives. One requested training function lacked a complete layered graph. Both compact GGNNs used hidden size 32, two propagation steps, dropout 0.35, learning rate 0.0015, seed 2026 and the same validation threshold policy. The only configured feature change was the addition of reaching-definition and control-dependence edges in both directions.
+
+| Representation | Validation F1 | Recall | FPR | ROC-AUC | Epoch | Fit seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AST + CFG GGNN | 0.3696 | 0.2810 | 0.2148 | 0.5352 | 1 | 13.733 |
+| AST + CFG + dependencies GGNN | 0.3587 | 0.2727 | 0.2222 | 0.5444 | 3 | 22.400 |
+
+At its selected operating point, the dependency GGNN found one fewer positive and added one false positive. The larger linear motif run recorded F1 0.2841 with AST/CFG and 0.2890 with auxiliary edges. The earlier small motif gain did not carry over to the larger neural comparison. The alternate dependency checkpoint completed a real loopback inference using the required Joern layer. The active checkpoint stays unchanged. No holdout was reopened. [GGNN ablation](reports/hybrid/dependency-ggnn-ablation.json) · [Larger motif probe](reports/hybrid/dependency-motifs-larger.json)
+
+The frozen C-aware UniXcoder probe used the same 384 training and 192 validation rows as the earlier CodeBERT probe. Its 128-position encoder input reserved four positions for mode and boundary tokens. The limit truncated 296 training and 156 validation functions. The run took 216.735 seconds and used 1,478.4 MiB RSS at completion. [Pinned UniXcoder checkpoint](https://huggingface.co/microsoft/unixcoder-base-nine/tree/5f0dc256eb0904af496d427451da5d7f90261676) · [Probe results](reports/hybrid/unixcoder-graph-probe.json)
+
+| Features on the shared validation sample | F1 | Recall | FPR | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| Frozen CodeBERT, earlier probe | 0.3582 | 0.2824 | 0.2336 | 0.5001 |
+| AST/CFG motifs | 0.3485 | 0.2706 | 0.2243 | 0.5437 |
+| Frozen UniXcoder-base-nine | 0.4234 | 0.3412 | 0.2150 | 0.5171 |
+| Normalized UniXcoder features plus AST/CFG motifs | 0.3609 | 0.2824 | 0.2243 | 0.5436 |
+
+UniXcoder alone had the highest validation F1 in this sample and modest ranking performance. The combined feature recipe had higher ROC-AUC and lower F1 than UniXcoder alone at the selected operating points. The encoder-only fit used unnormalized embeddings, while the combination normalized each feature block before fitting. These are comparisons of complete feature recipes. Thresholds were selected on validation and are uncalibrated. Heavy truncation and small support limit confidence in transfer. These probes do not change the deployed detector or its independent results.
+
 ## Application verification
 
-The full suite passed 51 tests, including real Joern, Cppcheck and Clang runs, migration, native deadlines, partial results and browser evidence navigation. The final live browser replay showed the flagged divisor in 8.000 seconds at GGNN score 0.358407. The source-contract finding identified CWE-369, the source-grounded guidance matched the clipboard, the guarded counterpart finished in 2.968 seconds without a flag, and two invalid inputs were rejected. The local v2 database and rollback v1 backup each retained all 41 original rows and passed SQLite integrity and foreign-key checks.
+The 14 December suite passed 52 tests, including real Joern, Cppcheck and Clang runs, missing declaration diagnostics, dependency checkpoint compatibility, migration, native deadlines, partial results and browser evidence navigation. The earlier hybrid live browser replay showed the flagged divisor in 8.000 seconds at GGNN score 0.358407. The source-contract finding identified CWE-369, the source-grounded guidance matched the clipboard, the guarded counterpart finished in 2.968 seconds without a flag, and two invalid inputs were rejected. The local v2 database and rollback v1 backup each retained all 41 original rows and passed SQLite integrity and foreign-key checks.
 
 ## Reproduction
 

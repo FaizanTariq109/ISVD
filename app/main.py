@@ -56,6 +56,8 @@ def local_service() -> ScanService:
         model = Predictor(checkpoint, extractor.schema)
     except ModelError:
         model = None
+    if isinstance(extractor, JoernExtractor) and model is not None and model.features.dependencies:
+        extractor.dependencies = True
     repository = Repository(Path(os.environ.get("ISVD_HISTORY", ROOT / ".runtime" / "history.sqlite3")))
     analyzers = [*configured_tools(ROOT), ContractAnalyzer()] if hybrid else None
     return ScanService(extractor, model, Ollama(int(os.environ.get("ISVD_OLLAMA_PORT", "11434"))), repository,

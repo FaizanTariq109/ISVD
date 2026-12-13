@@ -95,6 +95,11 @@ def test_real_clang_reports_return_after_release(tmp_path):
     result = tool.analyze(source, Event())
     assert result.status == "complete" and {finding.cwe for finding in result.findings} == {"CWE-416"}
     assert not list(tool.workspace.iterdir())
+    partial = validate(b"int count_records(ProjectRecord *record) { return record ? 1 : 0; }")
+    unavailable = tool.analyze(partial, Event())
+    assert unavailable.status == "failed" and not unavailable.findings
+    assert "surrounding project" in unavailable.limitation and "ProjectRecord" not in unavailable.limitation
+    assert not list(tool.workspace.iterdir())
 
 
 def test_static_evidence_publishes_without_model_and_preserves_split_status(tmp_path):

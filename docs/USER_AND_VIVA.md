@@ -4,6 +4,8 @@
 
 The result shows the separate neural score and the combined review label. Under **Detection sources**, read each detector’s status, then select a finding’s line to jump to the source. An **Analyzer-reported** result is a static diagnostic. **Potential** identifies an unproved limit or conditional issue. An **Analysis incomplete** label means some core checks did not finish. For a viva, demonstrate a divisor with and without a zero check and explain why these paired regressions do not measure independent F1. Historical scans preserve the original neural verdict.
 
+If Clang reports missing project types, add the relevant C declarations within the one-function input limit when you have them. The application shows the other available results and keeps the failed analyzer visible.
+
 ## Scan
 
 Select **New scan**. Paste a single C function or select **Upload file** and choose a UTF-8 .c file. Use **Clear code** or remove the selected file to replace the draft. Select **Analyze code**. The stages display actual progress. **Cancel scan** stops supported operations and prevents a late result from being saved. A failed or cancelled scan retains the draft for review or retry.

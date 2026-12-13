@@ -1,0 +1,60 @@
+{
+  "coverage": {
+    "edges": {
+      "CDG": 178469,
+      "REACHING_DEF": 613481
+    },
+    "train": 1023,
+    "validation": 256
+  },
+  "manifest_sha256": "a843b93496af4771b5d06db6b2488af4936b3bf5dbb1da2f9c75e2b6866caa6c",
+  "process_rss_mib": 745.5,
+  "requested": {
+    "train": 1024,
+    "validation": 256
+  },
+  "runs": {
+    "ast_cfg": {
+      "accuracy": 0.5078125,
+      "confusion_matrix": {
+        "fn": 96,
+        "fp": 30,
+        "tn": 105,
+        "tp": 25
+      },
+      "count": 256,
+      "f1": 0.2840909090909091,
+      "fnr": 0.7933884297520661,
+      "fpr": 0.2222222222222222,
+      "negative": 135,
+      "positive": 121,
+      "pr_auc_average_precision": 0.5029543279221498,
+      "precision": 0.45454545454545453,
+      "recall": 0.2066115702479339,
+      "roc_auc": 0.4964799510254056,
+      "threshold": 0.58
+    },
+    "ast_cfg_reaching_def_cdg": {
+      "accuracy": 0.51953125,
+      "confusion_matrix": {
+        "fn": 96,
+        "fp": 27,
+        "tn": 108,
+        "tp": 25
+      },
+      "count": 256,
+      "f1": 0.28901734104046245,
+      "fnr": 0.7933884297520661,
+      "fpr": 0.2,
+      "negative": 135,
+      "positive": 121,
+      "pr_auc_average_precision": 0.5100444577645049,
+      "precision": 0.4807692307692308,
+      "recall": 0.2066115702479339,
+      "roc_auc": 0.5062136516681971,
+      "threshold": 0.59
+    }
+  },
+  "schema": "joern-4.0.707-ast-cfg-v1",
+  "seconds": 130.763
+}
