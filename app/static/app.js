@@ -9,6 +9,7 @@ const labels = { true: "Potentially vulnerable", false: "No vulnerability detect
 const stages = {
   graph: "Parse C and extract graph",
   classification: "Classify with the GGNN",
+  static: "Check static evidence",
   history: "Save result to history",
   explanation: "Generate local AI guidance",
 };
@@ -264,9 +265,10 @@ async function health() {
   const info = $("health");
   try {
     const data = await api("/api/health");
-    const missing = [!data.graph_ready && "graph extractor", !data.model_ready && "GGNN checkpoint"].filter(Boolean);
-    const label = missing.length ? "Setup required for " + missing.join(" and ")
-      : data.explanation_ready ? "Graph, GGNN and Phi-3 Mini ready" : "Detection ready · Phi-3 Mini unavailable";
+    const missing = [!data.graph_ready && "graph extractor", !data.model_ready && "GGNN checkpoint",
+      data.detection_mode === "hybrid" && !data.static_tools.cppcheck && "Cppcheck"].filter(Boolean);
+    const label = missing.length ? "Unavailable · " + missing.join(" and ")
+      : data.explanation_ready ? "Detection and local guidance ready" : "Detection ready · Phi-3 Mini unavailable";
     info.replaceChildren(element("span", null, "status-dot" + (missing.length ? "" : " unflagged")),
       element("span", label));
   } catch {
@@ -329,7 +331,9 @@ function renderJob() {
   $("work-icon").replaceChildren(running ? element("span", null, "spinner") : document.createTextNode(failed ? "!" : "×"));
   const settled = Object.values(job.stages).filter((value) => ["complete", "unavailable", "skipped"].includes(value)).length;
   $("progress").value = settled;
-  content("progress-text", settled + " of 4 stages finished");
+  const total = Object.keys(job.stages).length;
+  $("progress").max = total;
+  content("progress-text", settled + " of " + total + " stages finished");
   show("progress-row", running);
   show("cancel", running);
   show("back-to-draft", !running);
@@ -426,12 +430,60 @@ function showSource(text, marks) {
   const code = document.createDocumentFragment();
   text.split(/\r?\n/).forEach((row, index) => {
     const line = element("span", null, "code-line" + (marks.includes(index + 1) ? " referenced" : ""));
+    line.dataset.line = index + 1;
     const number = element("span", index + 1, "line-no");
     number.setAttribute("aria-hidden", "true");
     line.append(number, syntax(row));
     code.append(line);
   });
   $("result-code").replaceChildren(code);
+}
+
+function outcome(scan) {
+  return scan.decision === "partial" ? "Analysis incomplete" : labels[scan.flagged];
+}
+
+function showDetectors(data) {
+  const details = data.detection;
+  show("detectors", Boolean(details));
+  if (!details) return [];
+  const policy = {
+    static_confirmed: "A static analyzer reported source evidence for review.",
+    static_potential: "Static analysis identified a possible weakness. Check the caller and input constraints.",
+    model_only: "The GGNN score met its threshold. Static checks supplied no matching evidence.",
+    partial: "Some checks could not complete. The available checks found no evidence.",
+    no_detection: "The completed checks found no evidence meeting the review policy.",
+  };
+  const disagreed = details.disagreement === "static_above_model" ? " The GGNN score was below its threshold." : "";
+  content("detection-policy", policy[details.decision] + disagreed);
+  const names = { cppcheck: "Cppcheck", clang: "Clang Static Analyzer", "source-contracts": "Source contracts" };
+  const coverage = details.analyzers.map((item) => [names[item.detector] ?? item.detector, item.status, item.limitation]);
+  coverage.unshift(["GGNN", details.model_status, details.model ? labels[details.model.flagged] : "No model prediction"]);
+  const dependencies = details.joern.dependencies;
+  coverage.push(["Joern dependencies", details.joern.dependency_status,
+    `${dependencies.REACHING_DEF ?? 0} reaching definitions · ${dependencies.CDG ?? 0} control dependencies`]);
+  $("detector-status").replaceChildren(...coverage.map(([name, status, note]) => {
+    const item = element("li", `${name} · ${status}`);
+    item.title = note;
+    return item;
+  }));
+  $("detector-findings").replaceChildren(...details.findings.map((finding) => {
+    const item = element("li");
+    const heading = element("div", null, "finding-heading");
+    const line = element("button", "Line " + finding.line, "button secondary small");
+    line.type = "button";
+    line.addEventListener("click", () => {
+      $("result-code").focus({ preventScroll: true });
+      $("result-code").querySelector(`[data-line="${finding.line}"]`)?.scrollIntoView({ block: "nearest" });
+    });
+    heading.append(element("strong", finding.category), line);
+    const origin = names[finding.detector] ?? finding.detector;
+    const certainty = finding.confidence === "confirmed" ? "Analyzer-reported" : "Potential";
+    item.append(heading, element("p", `${origin} · ${certainty} · ${finding.cwe} · ${finding.severity} severity`),
+      element("code", finding.evidence), element("p", finding.limitation));
+    return item;
+  }));
+  return details.findings.map((finding) => finding.line);
 }
 
 async function openResult(id, watch = true) {
@@ -443,22 +495,24 @@ async function openResult(id, watch = true) {
     const report = data.explanation;
     const available = data.flagged && report.status === "available";
     const pending = report.status === "pending";
-    $("result-banner").className = "result-banner " + (data.flagged ? "flagged" : "unflagged");
+    $("result-banner").className = "result-banner " + (data.decision === "partial" ? "partial" : data.flagged ? "flagged" : "unflagged");
     content("result-subtitle", "Classification saved for " + data.filename);
-    content("result-label", (data.flagged ? "⚠ " : "✓ ") + labels[data.flagged]);
-    content("result-description", data.flagged ? "The score met the threshold for review." : "The score fell below the threshold for review.");
-    $("result-meta").replaceChildren(...[data.filename, data.function_name + "()", data.model_version]
+    content("result-label", (data.flagged || data.decision === "partial" ? "⚠ " : "✓ ") + outcome(data));
+    content("result-description", data.detection ? "Review the individual detector results below." :
+      data.flagged ? "The score met the threshold for review." : "The score fell below the threshold for review.");
+    $("result-meta").replaceChildren(...[data.filename, data.function_name + "()", data.model_version].filter(Boolean)
       .map((value) => element("span", value)));
-    content("risk-score", data.score.toFixed(3));
-    content("risk-threshold", "Threshold " + data.threshold.toFixed(2));
-    showSource(data.source, report.lines ?? []);
+    content("risk-score", data.score == null ? "Unavailable" : data.score.toFixed(3));
+    content("risk-threshold", data.threshold == null ? "No GGNN result" : "Threshold " + data.threshold.toFixed(2));
+    showSource(data.source, [...showDetectors(data), ...(report.lines ?? [])]);
     content("notes-title", available ? "Phi-3 Mini review hypothesis" : pending ? "Guidance pending" :
       report.status === "cancelled" ? "Guidance stopped" : data.flagged ? "Explanation unavailable" : "Analysis summary");
     const guidance = available && report.context === "excerpt"
       ? report.summary + " Phi-3 Mini reviewed selected source excerpts." : report.summary;
     content("notes-detail", available ? guidance : pending ? "The classification is saved while local guidance runs."
       : data.flagged ? report.reason
-      : "The classifier did not flag this function. Review the source and its calling context as needed.");
+      : data.decision === "partial" ? "Review the functions and callers covered by the available checks."
+      : "Review the source and its calling context as needed.");
     show("guidance-progress", pending);
     show("refresh-guidance", false);
     show("evidence", available);
@@ -486,7 +540,7 @@ function scanRow(scan) {
   const file = element("td", scan.filename, "cell-filename");
   file.title = scan.filename;
   const result = element("td");
-  result.append(element("span", labels[scan.flagged], "badge " + (scan.flagged ? "flagged" : "unflagged")));
+  result.append(element("span", outcome(scan), "badge " + (scan.decision === "partial" ? "partial" : scan.flagged ? "flagged" : "unflagged")));
   const time = new Date(scan.started);
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(time);
   const actions = element("td");
@@ -501,7 +555,7 @@ function scanRow(scan) {
   remove.addEventListener("click", () => confirmDelete(scan));
   controls.append(link, remove);
   actions.append(controls);
-  tr.append(id, file, result, element("td", scan.score.toFixed(3)), element("td", date), actions);
+  tr.append(id, file, result, element("td", scan.score == null ? "—" : scan.score.toFixed(3)), element("td", date), actions);
   return tr;
 }
 
@@ -542,7 +596,7 @@ function confirmDelete(scan) {
   state.deleting = scan.id;
   content("delete-id", "#" + scan.id.slice(0, 8));
   content("delete-file", scan.filename);
-  content("delete-result", labels[scan.flagged]);
+  content("delete-result", outcome(scan));
   $("delete-dialog").showModal();
 }
 

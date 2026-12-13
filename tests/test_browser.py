@@ -13,6 +13,7 @@ import uvicorn
 
 from app.main import create_app
 from conftest import BENIGN, REVIEW, FixtureModel, FixtureOllama
+from isvd.contracts import ContractAnalyzer
 from isvd.graph import Cancelled, GraphError
 from isvd.repository import Repository
 from isvd.service import ScanService
@@ -238,4 +239,23 @@ def test_narrow_layout(tmp_path):
         expect(page.get_by_role("heading", name="Active checkpoint")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.screenshot(path=directory / "model-information.png", full_page=True, animations="disabled")
+        browser.close()
+
+
+@pytest.mark.browser
+def test_hybrid_result_explains_disagreement_and_navigates_to_source(tmp_path):
+    service = ScanService(TreeExtractor(), FixtureModel(), FixtureOllama(), Repository(tmp_path / "hybrid.db"),
+                          [ContractAnalyzer()])
+    with browser_server(service) as url, sync_playwright() as playwright:
+        browser = launch(playwright)
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(url)
+        page.get_by_role("textbox", name="C source code").fill("int ratio(int div) {\n return 6 / div;\n}")
+        page.get_by_role("button", name="Analyze code").click()
+        expect(page.get_by_role("heading", name="Potentially vulnerable")).to_be_visible()
+        expect(page.get_by_text("The GGNN score was below its threshold.", exact=False)).to_be_visible()
+        expect(page.get_by_text("CWE-369", exact=False)).to_be_visible()
+        page.get_by_role("button", name="Line 2").click()
+        expect(page.get_by_label("Analyzed C source")).to_be_focused()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()

@@ -10,16 +10,19 @@ from uuid import uuid4
 
 from isvd.explanation import Ollama
 from isvd.graph import Cancelled, Extractor, GraphError, extract
+from isvd.hybrid import decide
 from isvd.model import ModelError, Predictor
 from isvd.repository import Repository, utcnow
 from isvd.source import Source
+from isvd.static_analysis import StaticResult
 
 LOGGER = logging.getLogger(__name__)
-STAGES = ("graph", "classification", "history", "explanation")
+STAGES = ("graph", "classification", "static", "history", "explanation")
 MAX_PENDING_EXPLANATIONS = 2
 MESSAGES = {
     "graph": "Graph extraction could not complete.",
     "classification": "The classification could not complete.",
+    "static": "Static analysis could not complete.",
     "explanation": "The explanation stage could not complete.",
     "history": "The scan could not be saved to history.",
 }
@@ -50,11 +53,13 @@ class Job:
 
 
 class ScanService:
-    def __init__(self, extractor: Extractor, model: Predictor | None, llm: Ollama, repository: Repository):
+    def __init__(self, extractor: Extractor, model: Predictor | None, llm: Ollama, repository: Repository,
+                 analyzers=None):
         self.extractor = extractor
         self.model = model
         self.llm = llm
         self.repository = repository
+        self.analyzers = analyzers
         self.repository.recover_pending_reports()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="isvd-scan")
         self.explanation_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="isvd-explain")
@@ -144,17 +149,13 @@ class ScanService:
 
     def _run(self, job: Job, source: Source):
         try:
-            if self.model is None:
-                with self.lock:
-                    self._check(job)
-                    job.stage = "classification"
-                raise ModelError("A compatible GGNN checkpoint is unavailable. Check local setup and retry.")
-            graph = self._stage(job, "graph", lambda: extract(self.extractor, source.text, job.stop))
-            prediction = self._stage(job, "classification", lambda: self.model.predict(graph))
+            prediction, detection = self._detect(job, source)
+            flagged = detection["flagged"] if detection is not None else prediction.flagged
+            findings = detection["findings"] if detection is not None else []
             with self.lock:
                 self._check(job)
                 self.explanations = {key: future for key, future in self.explanations.items() if not future.done()}
-                if not prediction.flagged:
+                if not flagged:
                     report = {"status": "not_requested"}
                     job.stages["explanation"] = "skipped"
                 elif len(self.explanations) >= MAX_PENDING_EXPLANATIONS:
@@ -163,12 +164,12 @@ class ScanService:
                 else:
                     report = {"status": "pending"}
                 self._stage(job, "history", lambda: self.repository.save(
-                    job.id, job.started, source, prediction, report))
+                    job.id, job.started, source, prediction, report, detection))
                 job.prediction_ready = True
                 if report["status"] == "pending":
                     job.stage = "explanation"
                     self.explanations[job.id] = self.explanation_executor.submit(
-                        self._run_explanation, job, source, prediction)
+                        self._run_explanation, job, source, prediction, findings)
                 else:
                     job.status = "completed"
         except Cancelled:
@@ -179,9 +180,50 @@ class ScanService:
             LOGGER.warning("Scan %s failed during %s (%s)", job.id, job.stage, type(exc).__name__)
             self._fail(job, MESSAGES[job.stage])
 
-    def _run_explanation(self, job, source, prediction):
+    def _detect(self, job, source):
+        graph, prediction = None, None
+        state = "unavailable" if self.model is None else "complete"
+        if self.model is None and self.analyzers is None:
+            job.stage = "classification"
+            raise ModelError("A compatible GGNN checkpoint is unavailable. Check local setup and retry.")
         try:
-            report = self._stage(job, "explanation", lambda: self.llm.explain(source, prediction, job.stop))
+            graph = self._stage(job, "graph", lambda: extract(self.extractor, source.text, job.stop))
+            if self.model is not None:
+                prediction = self._stage(job, "classification", lambda: self.model.predict(graph))
+            else:
+                job.stages["classification"] = "unavailable"
+        except (GraphError, ModelError):
+            if self.analyzers is None:
+                raise
+            with self.lock:
+                job.stages[job.stage] = "unavailable"
+                job.stages["classification"] = "unavailable"
+            state = "failed" if self.model is not None else "unavailable"
+        if self.analyzers is None:
+            job.stages["static"] = "skipped"
+            return prediction, None
+
+        def run_analyzers():
+            results = []
+            for analyzer in self.analyzers:
+                self._check(job)
+                try:
+                    results.append(analyzer.analyze(source, job.stop))
+                except Cancelled:
+                    raise
+                except Exception as exc:
+                    LOGGER.warning("Analyzer %s failed (%s)", analyzer.name, type(exc).__name__)
+                    results.append(StaticResult(analyzer.name, "failed", limitation="Local analysis failed."))
+            return results
+
+        results = self._stage(job, "static", run_analyzers)
+        return prediction, decide(prediction, state, results, graph)
+
+    def _run_explanation(self, job, source, prediction, findings):
+        try:
+            operation = (lambda: self.llm.explain_findings(source, findings, job.stop)) if findings else (
+                lambda: self.llm.explain(source, prediction, job.stop))
+            report = self._stage(job, "explanation", operation)
         except Cancelled:
             return
         except Exception as exc:

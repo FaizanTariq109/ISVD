@@ -111,7 +111,7 @@
               <span id="work-file" class="filename"></span>
             </div>
             <div id="progress-row" class="progress-row">
-              <progress id="progress" aria-label="Completed scan stages" value="0" max="4"></progress>
+              <progress id="progress" aria-label="Completed scan stages" value="0" max="5"></progress>
               <small id="progress-text"></small>
             </div>
             <ol class="stages" id="stages" aria-label="Analysis stages"></ol>
@@ -132,6 +132,12 @@
             </div>
             <div class="risk"><span>Model risk score</span><strong id="risk-score"></strong><small id="risk-threshold"></small></div>
           </div>
+          <article id="detectors" class="panel detector-card" hidden>
+            <h2>Detection sources</h2>
+            <p id="detection-policy"></p>
+            <ul id="detector-status" class="detector-status" aria-label="Detector coverage"></ul>
+            <ul id="detector-findings" class="detector-findings" aria-label="Static evidence"></ul>
+          </article>
           <div class="result-grid">
             <div class="result-code-column">
               <article class="panel result-code">
@@ -169,13 +175,13 @@
           <div class="metrics" aria-label="History totals">
             <div class="panel metric"><span>Total scans</span><strong id="metric-total">—</strong></div>
             <div class="panel metric"><span><i class="status-dot flagged"></i>Potentially vulnerable</span><strong id="metric-flagged">—</strong></div>
-            <div class="panel metric"><span><i class="status-dot unflagged"></i>No vulnerability detected</span><strong id="metric-unflagged">—</strong></div>
+            <div class="panel metric"><span><i class="status-dot unflagged"></i>Other outcomes</span><strong id="metric-unflagged">—</strong></div>
           </div>
           <div class="filters" id="filters" hidden>
             <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="query" maxlength="128"
                 aria-label="Search by filename or scan ID" placeholder="Search filename or scan ID"></label>
             <label><span class="sr-only">Filter by result</span><select id="filter"><option value="all">All results</option>
-              <option value="flagged">Potentially vulnerable</option><option value="unflagged">No vulnerability detected</option></select></label>
+              <option value="flagged">Potentially vulnerable</option><option value="unflagged">Other outcomes</option></select></label>
             <span id="history-count" role="status"></span>
           </div>
           <div id="history-alert" class="notice danger" role="alert" hidden></div>

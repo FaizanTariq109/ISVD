@@ -16,11 +16,13 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import torch
 
 from isvd.explanation import Ollama
+from isvd.contracts import ContractAnalyzer
 from isvd.joern_graph import JoernExtractor
 from isvd.model import ModelError, Predictor
 from isvd.repository import Repository
 from isvd.service import Busy, ScanService
 from isvd.source import InputError, MAX_BYTES, validate
+from isvd.static_analysis import configured_tools
 from isvd.tree_graph import TreeExtractor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,14 +46,20 @@ def local_service() -> ScanService:
     engine = os.environ.get("ISVD_EXTRACTOR", "joern")
     if engine not in ("joern", "tree"):
         raise ValueError("ISVD_EXTRACTOR must be joern or tree.")
-    extractor = JoernExtractor(ROOT) if engine == "joern" else TreeExtractor()
+    mode = os.environ.get("ISVD_DETECTION_MODE", "hybrid")
+    if mode not in ("hybrid", "model"):
+        raise ValueError("ISVD_DETECTION_MODE must be hybrid or model.")
+    hybrid = mode == "hybrid"
+    extractor = JoernExtractor(ROOT, dependencies=hybrid) if engine == "joern" else TreeExtractor()
     checkpoint = Path(os.environ.get("ISVD_CHECKPOINT", ROOT / "artifacts" / "current"))
     try:
         model = Predictor(checkpoint, extractor.schema)
     except ModelError:
         model = None
     repository = Repository(Path(os.environ.get("ISVD_HISTORY", ROOT / ".runtime" / "history.sqlite3")))
-    return ScanService(extractor, model, Ollama(int(os.environ.get("ISVD_OLLAMA_PORT", "11434"))), repository)
+    analyzers = [*configured_tools(ROOT), ContractAnalyzer()] if hybrid else None
+    return ScanService(extractor, model, Ollama(int(os.environ.get("ISVD_OLLAMA_PORT", "11434"))), repository,
+                       analyzers=analyzers)
 
 
 async def bounded_body(request: Request, limit: int) -> bytes:
@@ -126,7 +134,9 @@ def create_app(service: ScanService | None = None, allowed_hosts=("127.0.0.1", "
         return {"graph_ready": graph_ready, "graph_schema": extractor.schema,
                 "model_ready": services.model is not None,
                 "model_version": services.model.version if services.model else None,
-                "explanation_ready": services.llm.ready(), "explanation_model": services.llm.model}
+                "explanation_ready": services.llm.ready(), "explanation_model": services.llm.model,
+                "detection_mode": "hybrid" if services.analyzers is not None else "model",
+                "static_tools": {tool.name: tool.ready() for tool in services.analyzers or []}}
 
     @application.get("/api/model")
     def model_details(request: Request):

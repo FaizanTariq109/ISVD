@@ -22,7 +22,7 @@ def java_environment() -> dict[str, str]:
 class JoernExtractor:
     schema = "joern-4.0.707-ast-cfg-v1"
 
-    def __init__(self, root: Path, timeout: float = 30):
+    def __init__(self, root: Path, timeout: float = 30, *, dependencies: bool = False):
         self.target = root / "joern" / "target"
         self.temp_root = root / ".runtime" / "joern"
         candidates = sorted((root / ".tools").glob("jdk-*/bin/java*"))
@@ -31,6 +31,7 @@ class JoernExtractor:
         default_java = str(Path(java_home) / "bin" / executable) if java_home else executable
         self.java = next((str(path) for path in candidates if path.name == executable), default_java)
         self.timeout = timeout
+        self.dependencies = dependencies
         self._java_confirmed = False
 
     @property
@@ -68,6 +69,8 @@ class JoernExtractor:
             classpath = os.pathsep.join(str(self.target / item) for item in ("classes", "dependency/*"))
             command = [self.java, "-Xms32m", "-Xmx1536m", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
                        "-cp", classpath, "isvd.joern.Export", str(incoming), str(outgoing)]
+            if self.dependencies:
+                command.append("dependencies")
             # Java environment flags can inject arbitrary arguments. Keep the
             # subprocess configuration entirely controlled by this executable.
             env = java_environment()
@@ -100,7 +103,9 @@ class JoernExtractor:
                 if key in sources:
                     try:
                         graph = Graph(self.schema, [GraphNode(*node) for node in item["nodes"]],
-                                      sorted(set(tuple(edge) for edge in item["edges"]))).check()
+                                      sorted(set(tuple(edge) for edge in item["edges"])),
+                                      sorted(set(tuple(edge) for edge in item.get("dependencies", []))),
+                                      item.get("dependencies_ready") is True).check()
                     except GraphError:
                         continue
                     results[key] = graph

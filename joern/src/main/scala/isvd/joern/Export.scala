@@ -1,21 +1,28 @@
 package isvd.joern
 
 import io.joern.c2cpg.{C2Cpg, Config}
+import io.joern.dataflowengineoss.layers.dataflows.{OssDataFlow, OssDataFlowOptions}
 import io.joern.x2cpg.X2Cpg
 import io.shiftleft.codepropertygraph.generated.nodes.AstNode
 import io.shiftleft.semanticcpg.language.*
+import io.shiftleft.semanticcpg.layers.LayerCreatorContext
 import java.nio.file.{Files, Path}
-import scala.util.Using
+import scala.util.{Try, Using}
 import ujson.{Arr, Obj}
 
 object Export:
   def main(args: Array[String]): Unit =
-    require(args.length == 2, "Expected private C directory and output file")
+    require(args.length == 2 || (args.length == 3 && args(2) == "dependencies"),
+      "Expected private C directory, output file and optional dependency mode")
     val input = Path.of(args(0))
     val output = Path.of(args(1))
     val config = Config().withInputPath(input.toString)
     Using.resource(new C2Cpg().createCpg(config).get) { cpg =>
       X2Cpg.applyDefaultOverlays(cpg)
+      val layered = args.length == 3
+      val flowReady = layered && Try {
+        new OssDataFlow(new OssDataFlowOptions(maxNumberOfDefinitions = 1024)).run(new LayerCreatorContext(cpg))
+      }.isSuccess
       Using.resource(Files.newBufferedWriter(output)) { writer =>
         val methods = cpg.method.filter(m => !m.isExternal && m.name != "<global>").l
         methods.groupBy(m => Path.of(m.filename).getFileName.toString).foreach { (file, entries) =>
@@ -43,8 +50,18 @@ object Export:
                     case _ => 0
                   Arr(node.label, token.take(96), line)
                 }
-                writer.write(ujson.write(Obj("key" -> file.stripSuffix(".c"),
-                  "nodes" -> Arr.from(mapped), "edges" -> Arr.from(edges))))
+                val item = Obj("key" -> file.stripSuffix(".c"),
+                  "nodes" -> Arr.from(mapped), "edges" -> Arr.from(edges))
+                if layered then
+                  val kinds = if flowReady then Seq("REACHING_DEF", "CDG") else Seq("CDG")
+                  val links = selected.iterator.flatMap { node =>
+                    kinds.iterator.flatMap(kind => node.outE(kind)).flatMap { edge =>
+                      index.get(edge.dst.id()).map(to => Arr(index(node.id()), to, edge.label))
+                    }
+                  }.take(20001).toList
+                  item("dependencies") = Arr.from(links.take(20000))
+                  item("dependencies_ready") = ujson.Bool(flowReady && links.size <= 20000)
+                writer.write(ujson.write(item))
                 writer.newLine()
         }
       }

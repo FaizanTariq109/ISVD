@@ -1,6 +1,6 @@
 """Versioned static graph interchange and extraction interface."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from threading import Event
 from typing import Protocol
 
@@ -29,6 +29,8 @@ class Graph:
     schema: str
     nodes: list[GraphNode]
     edges: list[tuple[int, int, str]]
+    dependencies: list[tuple[int, int, str]] = field(default_factory=list)
+    dependencies_ready: bool = False
 
     def check(self) -> "Graph":
         if not 0 < len(self.nodes) <= MAX_NODES or len(self.edges) > MAX_EDGES:
@@ -38,6 +40,11 @@ class Graph:
             raise GraphError("The extractor returned an invalid graph edge.")
         if {kind for _, _, kind in self.edges} != {"AST", "CFG"}:
             raise GraphError("The extractor did not produce both syntax and control-flow edges.")
+        if len(self.dependencies) > 20_000 or not all(
+            0 <= a < len(self.nodes) and 0 <= b < len(self.nodes) and kind in ("REACHING_DEF", "CDG")
+            for a, b, kind in self.dependencies
+        ):
+            raise GraphError("The extractor returned an invalid dependency layer.")
         return self
 
 

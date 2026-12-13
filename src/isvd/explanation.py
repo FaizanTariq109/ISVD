@@ -159,13 +159,30 @@ class Ollama:
             return {"status": "not_requested"}
         context, excerpt = bounded_context(source.text)
         candidates = evidence_options(source.text, context)
+        return self._report(source, context, candidates, excerpt, messages(context, excerpt, prediction), cancel)
+
+    def explain_findings(self, source: Source, findings: list[dict], cancel: Event) -> dict:
+        selected = findings[:3]
+        lines = source.text.splitlines()
+        indices = sorted({index for item in selected for index in range(max(0, item["line"] - 2),
+                         min(len(lines), item["line"] + 1))})
+        context = "\n".join(lines[index] for index in indices if len(lines[index].encode()) <= 155)
+        evidence_lines = {lines[item["line"] - 1].strip() for item in selected}
+        candidates = [quote for quote in evidence_options(source.text, context) if quote in evidence_lines]
+        supplied = [{key: item[key] for key in ("category", "rule", "confidence")} for item in selected]
+        request = {"source": context, "scope": "source excerpts", "static_findings": supplied}
+        prompt = [{"role": "system", "content": SYSTEM + " Explain only a supplied finding. Keep potential findings uncertain."},
+                  *EXAMPLES, {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
+        return self._report(source, context, candidates, True, prompt, cancel)
+
+    def _report(self, source, context, candidates, excerpt, prompt, cancel):
         if not candidates:
             return {"status": "unavailable", "reason": "No unique source excerpt fit the local explanation context."}
         schema = Report.model_json_schema()
         schema["properties"]["evidence"]["items"]["enum"] = candidates
         self._requests += 1
         payload = {"model": self.model, "stream": False, "format": schema,
-                   "messages": messages(context, excerpt, prediction),
+                   "messages": prompt,
                    "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 260},
                    "keep_alive": 0 if self._requests % 4 == 0 else "1m"}
         try:

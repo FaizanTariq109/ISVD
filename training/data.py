@@ -253,7 +253,9 @@ def read_graph(path: Path) -> Graph | None:
     if item is None:
         return None
     return Graph(item["schema"], [GraphNode(**node) for node in item["nodes"]],
-                 [tuple(edge) for edge in item["edges"]]).check()
+                 [tuple(edge) for edge in item["edges"]],
+                 [tuple(edge) for edge in item.get("dependencies", [])],
+                 item.get("dependencies_ready") is True).check()
 
 
 def cache_graph(path: Path, graph: Graph | None) -> None:

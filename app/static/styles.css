@@ -156,6 +156,16 @@ progress::-webkit-progress-value { background:var(--accent-fill); border-radius:
   padding:18px 20px; border:1px solid var(--line); margin-bottom:17px }
 .result-banner.flagged { background:var(--bad-bg); color:var(--bad); border-color:var(--bad-line) }
 .result-banner.unflagged { background:var(--good-bg); color:var(--good) }
+.result-banner.partial,.badge.partial { color:var(--warning); background:var(--surface-deep) }
+.detector-card { margin:0 0 16px; padding:16px; min-width:0 }
+.detector-card h2 { font-size:16px; margin-bottom:4px }
+.detector-card p { color:var(--muted); font-size:13px }
+.detector-status,.detector-findings { padding:0; list-style:none; margin:12px 0 0 }
+.detector-status { display:flex; flex-wrap:wrap; gap:6px }
+.detector-status li { font-size:12px; border:1px solid var(--line); padding:3px 8px; border-radius:6px }
+.detector-findings li { border-top:1px solid var(--line); padding:10px 0 }
+.finding-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.detector-findings code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0; color:var(--code) }
 .result-banner h2 { font-size:20px }.result-banner p { margin-top:4px; font-size:13px }
 .result-meta { display:flex; flex-wrap:wrap; gap:6px 13px; color:var(--text); margin-top:9px; font-size:12px }
 .result-meta span { overflow-wrap:anywhere }
