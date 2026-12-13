@@ -10,3 +10,5 @@
 | P8 Frontend | Ten reference states, keyboard controls, both themes and responsive layout |
 | P9–P10 QA | Real pipeline, fault paths, browser flows, timings and traceability |
 | P11 Delivery | Local setup and deployment evidence, research documentation, demo and viva |
+
+The readiness follow-up includes a validation-selected candidate, a separate project-filtered evaluation and a documented asynchronous workflow. P11 remains open for the model quality gate, actual usability sessions, Product Owner sign-off and any authorized public deployment. See [Final readiness](FINAL_READINESS_REPORT.md) for evidence and exact next actions.

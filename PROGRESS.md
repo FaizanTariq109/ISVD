@@ -1,5 +1,16 @@
 # Progress
 
+## Release readiness follow-up
+
+- Preserved accepted commit `e1f702b`, the active checkpoint in `artifacts/current` and the original evaluation files. Experimental work writes to `artifacts/research`. Started the seeded validation-only experiment grid and full refit. The resumable command is `.venv/Scripts/python.exe -m training.experiments --full` and the launcher log is `.tools/research-grid.log`.
+- Downloaded and checked the pinned PrimeVul test mirror. Prepared 1,511 supported, project-filtered C graphs from 1,536 deterministic selections. The preparation log is `.tools/primevul-prepare.log`. The baseline independent result is in `reports/model-research/independent-baseline.json`.
+- Implemented separate publication and guidance stages, local checkpoint information, source preview and position display. The main native service has been restarted with the preserved checkpoint. A fresh verification run is in `.tools/readiness-pytest.log`.
+- The compact refit completed 14 epochs and froze epoch 10 at threshold 0.59. Its independent F1 was 0.0674. The baseline remains the default. Both aggregates, the learning curve, and validation slices are under `reports/model-research`.
+- The async browser replay demonstrated the pending state and preservation through a real guidance timeout. Shortened the guidance prompt and context based on the local prefill timing and started verification of that change. The same schema, two examples and source quotation checks apply.
+- Completed the frozen CodeBERT CPU probe after resuming the pinned weight download by range. The 192-function validation sample recorded F1 0.3582, FPR 0.2336 and ROC-AUC 0.5001. The result is under `reports/model-research/codebert-probe.json`.
+- Pushed verified model experiment milestone `8b09dd5` to `origin/development`.
+- The asynchronous application recheck passed all 37 tests and pushed `86135d9`. The shortened prompt retains a 52-second guidance deadline. Started separate 20-case timing rechecks for detection and flagged work with the current runtime. Logs are `.tools/readiness-latency-detection.log` and `.tools/readiness-latency-flagged.log`.
+
 ## 13 December 2026
 
 - Read full master mandate and SRS v1.0, including all tables, headers, appendices and three embedded images. Inspected P01–P10 originals via local contact sheets.

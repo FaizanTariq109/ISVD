@@ -9,19 +9,19 @@ The implementation references SRS v1.0. Test status reflects current observed ev
 | FR-03 / AT-03 | Source validation in src/isvd/source.py | Empty, encoding, exact boundary, oversized, syntax and function count tests | Passed |
 | FR-04 / AT-04 | Joern bridge and shared features in joern/ and src/isvd | Real Joern smoke and PyG integration | Passed |
 | FR-05 / AT-05 | GGNN and safetensors in src/isvd/model.py, training/ and evaluation/ | Versioned weights, fixed validation threshold and 3,123 held-out results | Passed |
-| FR-06 / AT-06 | Result and score view in app/static | Both labels, score semantics and provenance in browser fixtures | Passed |
+| FR-06 / AT-06 | Result and score view in app/static | Both labels, score semantics, provenance and digest-matched Model page | Passed |
 | FR-07 / AT-07 | Local ICL, schema and grounding in src/isvd/explanation.py | Live Phi-3 Mini passed three grounded explanation trials. Mocked failures preserved classification. | Passed |
 | FR-08 / AT-08 | Fix guidance and copy in app/static | Labeled UI fixture and live Phi-3 remediation copied through Edge and compared with the saved record. | Passed |
 | FR-09 / AT-09 | SQLite persistence and history | Transaction, reload and browser P07–P08 | Passed |
 | FR-10 / AT-10 | Search, label filter and reopen | REST and browser tests | Passed |
 | FR-11 / AT-11 | Explicit deletion and cascade | Rollback, cascade and browser confirmation/cancel | Passed |
-| FR-12 / AT-12 | Polling, work states, cancellation and retry | Timeout fixture, missing-model test, real job API semantics, browser P04/P10 | Passed |
+| FR-12 / AT-12 | Polling, work states, cancellation and retry | Early result, bounded guidance, stop/restart recovery, missing-model test, browser P04/P10 and guidance stop | Passed |
 | NFR-01 | Typed input, graph, model and timeout failures | Unit, API and browser tests | Passed |
 | NFR-02 | Foreign keys, transactions, delete cascade | SQLite test with rollback and table assertions | Passed |
 | NFR-03 | Deterministic eval-mode score | Inference parity test with actual safetensors | Passed |
-| NFR-04 | 64 KiB bound, timeouts and latency | Bounds tested. Detection median 1.78 s and p95 1.93 s over 20. Flagged median 38.38 s and p95 54.10 s over 20, including two explanation timeouts with preserved predictions. | Passed on measured workloads |
-| NFR-05 | Held-out score and baseline | Reported F1 0.3668 and FPR 0.2590. Both provisional targets missed. | Partial |
-| NFR-06 | Five actual usability participants | Task protocol in the user and viva guide. Participants pending. | Blocked |
+| NFR-04 | 64 KiB bound, timeouts and latency | Bounds tested. Current detection median 2.233 s and p95 2.451 s over 20. The development baseline's 20 flagged cases reached 38.38 s median and 54.10 s p95, including two guidance timeouts with saved predictions. | Passed on measured workloads |
+| NFR-05 | Held-out score and baseline | Original Devign F1 0.3668 and FPR 0.2590. Independent PrimeVul F1 0.0545 baseline and 0.0674 compact. Provisional F1 ≥ 0.70 remains unmet. | Unmet |
+| NFR-06 | Five actual usability participants | Protocol, questionnaire and results template prepared. Participants pending. | Blocked |
 | NFR-07 | Text and color states, accessible controls, confirmation | Both themes and narrow browser fixtures | Passed |
 | NFR-08 | Loopback, isolated parser, request caps, no source execution, prompt boundaries | Local API and negatively tested boundaries. OS/tool hardening beyond the local trust model remains future work. | Passed for local scope |
 | NFR-09 | Modular code and pinned dependencies | Clean Windows suite, dependency lock, scripts and architecture | Passed |

@@ -26,7 +26,7 @@ Phi-3 Mini runs without sending scans outside the machine. Its local weighting a
 
 ## Use the scanner
 
-Paste one C function or upload a UTF-8 .c file of at most 64 KiB. Select **Analyze code** to follow extraction, classification, optional explanation and history save. The risk score is uncalibrated. A below-threshold score does not establish that a function is secure. Review code, project context and suggested fixes independently.
+Paste one C function or upload a UTF-8 .c file of at most 64 KiB. Select **Analyze code** to follow extraction and classification. The result opens when SQLite saves it, and optional guidance continues locally. The model score is uncalibrated, and a below-threshold result can miss a vulnerability. The **Model** page shows evaluations associated with the active checkpoint.
 
 Select **Scan history** to filter and reopen stored results. Deletion removes the selected source, prediction and report in one transaction.
 
@@ -36,3 +36,4 @@ Select **Scan history** to filter and reopen stored results. Deletion removes th
 - [Architecture and database design](docs/ARCHITECTURE.md) and [API](docs/API.md)
 - [Installation and deployment](docs/DEPLOYMENT.md), [training and data](docs/TRAINING.md), and [evaluation](reports/EVALUATION.md)
 - [Test evidence](reports/TESTING.md) and [user manual, demo and viva](docs/USER_AND_VIVA.md)
+- [Final readiness](FINAL_READINESS_REPORT.md), [dataset audit](docs/DATASET_AUDIT.md), [model card](docs/MODEL_CARD.md) and [experiments](reports/MODEL_EXPERIMENTS.md)

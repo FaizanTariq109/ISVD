@@ -1,0 +1,36 @@
+{
+  "manifest_sha256": "a843b93496af4771b5d06db6b2488af4936b3bf5dbb1da2f9c75e2b6866caa6c",
+  "metrics": {
+    "accuracy": 0.5520833333333334,
+    "confusion_matrix": {
+      "fn": 61,
+      "fp": 25,
+      "tn": 82,
+      "tp": 24
+    },
+    "count": 192,
+    "f1": 0.3582089552238806,
+    "fnr": 0.7176470588235294,
+    "fpr": 0.2336448598130841,
+    "negative": 107,
+    "positive": 85,
+    "pr_auc_average_precision": 0.47191348853663073,
+    "precision": 0.4897959183673469,
+    "recall": 0.2823529411764706,
+    "roc_auc": 0.5000549752611325
+  },
+  "partition": "validation",
+  "process_rss_mib": 1421.8,
+  "revision": "3b0952feddeffad0063f274080e3c23d75e7eb39",
+  "seconds": 161.766,
+  "seed": 2026,
+  "threshold": 0.62,
+  "token_limit": 128,
+  "train_count": 384,
+  "truncated": {
+    "train": 316,
+    "validation": 163
+  },
+  "validation_count": 192,
+  "weight_sha256": "28b61fd8fa069f6bc966f4cb9572a4026ab2a784fca8fb224020d91b744e32d6"
+}

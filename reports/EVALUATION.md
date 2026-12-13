@@ -1,5 +1,7 @@
 # Held-out evaluation
 
+The original Devign evidence below is preserved. The follow-up used validation-only model selection and a separate, project-filtered PrimeVul C cohort. [Model experiments](MODEL_EXPERIMENTS.md) · [Dataset audit](../docs/DATASET_AUDIT.md)
+
 ## Frozen GGNN on held-out Devign
 
 13 December 2026. The native Windows CPU run processed 22,149 audited functions from the 27,318-row distribution. Joern produced 22,046 usable graphs with 103 unsupported functions and zero failed batches.

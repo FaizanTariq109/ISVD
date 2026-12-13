@@ -1,6 +1,19 @@
 # Overnight report
 
-Updated 13 December 2026, Asia/Karachi. The local application is verified. Formal release acceptance remains open.
+Updated 13 December 2026, Asia/Karachi. The native development build is verified. Formal release acceptance remains open. See [Final readiness](FINAL_READINESS_REPORT.md) for current evidence and exact reproduction commands.
+
+## Readiness follow-up
+
+- Preserved baseline commit `e1f702b` and checkpoint `ggnn-4ef74e331928`. Both existing weight copies match `4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705`. Candidate `ggnn-c9fad8d4f95d` and its trainer state are under `artifacts/research/full-compact`.
+- Completed the five-configuration pilot and full compact refit. Validation F1 was 0.4026 baseline and 0.4275 compact. The independent subset has 1,511 functions and 31 positives. Baseline F1, recall and FPR were 0.0545, 0.1935 and 0.1236. Compact measured 0.0674, 0.2903 and 0.1534. The model F1 gate remains unmet. [Model experiments](reports/MODEL_EXPERIMENTS.md) · [Dataset audit](docs/DATASET_AUDIT.md)
+- Finished early classification with separate guidance, history fallback, a real Model page, editor position, and file preview. The latest full test suite passed 37 tests in 82.39 seconds. See `.tools/readiness-pytest-recheck.log` and `reports/screenshots/visual-fixture`.
+- The four-case real browser run saved all classifications. The updated warm replay showed the flagged result and pending guidance in 4.140 seconds, returned excerpt-grounded guidance in a 37.556-second guidance stage, and verified the clipboard. The other result appeared in 2.953 seconds. A cold replay exhausted the 52-second guidance deadline and preserved its prediction. See `.tools/readiness-warm.log`, `.tools/readiness-short-prompt.log` and `reports/screenshots/readiness-warm`.
+- The native service is at [127.0.0.1 port 8765](http://127.0.0.1:8765). Verified alternate compact checkpoint launch using `scripts/launch.ps1 -Port 8766 -Checkpoint artifacts/research/full-compact -History .runtime/candidate-demo.sqlite3`. Docker Compose checks covered syntax and local settings. Docker/WSL execution and public hosting remain open. [Deployment](docs/DEPLOYMENT.md)
+- The [five-person study packet](docs/USABILITY_STUDY.md), [acceptance checklist](docs/ACCEPTANCE_CHECKLIST.md) and [model card](docs/MODEL_CARD.md) are prepared. Recruitment, study sessions and sign-off remain pending.
+- The frozen CodeBERT CPU probe completed on 384 training and 192 validation samples, with validation F1 0.3582, FPR 0.2336 and ROC-AUC 0.5001. Verified commits `8b09dd5` for model research and `86135d9` for the application workflow were pushed to `origin/development`.
+- The new 20-case detection-only timing completed all scans at 2.233 seconds median and 2.451 seconds p95 for Joern plus inference. Evidence is `.tools/readiness-latency-detection.log` and `reports/evaluation/latency-readiness-detection.json`.
+
+## Original development baseline
 
 | Milestone | Status | Evidence |
 | --- | --- | --- |

@@ -1,5 +1,11 @@
 # Technical decisions
 
+## Release readiness follow-up
+
+- Keep the accepted checkpoint as the loopback default. Preserve the compact GGNN as a local opt-in candidate. Its higher external F1 comes with more false alarms and lower ROC-AUC and average precision. Release quality remains open.
+- Fit and select thresholds using grouped Devign train and validation data. Use the project-filtered PrimeVul subset for a single independent check of each frozen checkpoint. Any later tuning requires a fresh independent check.
+- Commit the classification and pending guidance together. Bound guidance work separately and update only a pending report. Display uncalibrated scores, source excerpts and review hypotheses in distinct result elements.
+
 ## D1. Native Windows and local deployment
 
 The reference machine has no WSL installation and system Java is 8. Use a project-local Temurin 21. Build a thin bridge against the official Joern C frontend and graph overlays from Maven Central. The all-language Windows ZIP is about 1.8 GB and unnecessary for the C-only workflow. CPU PyTorch is the reference profile on this 3 GiB Pascal system. Optional CUDA requires a suitable wheel and device. [Joern platform support](https://github.com/joernio/joern) · [Joern C frontend](https://central.sonatype.com/artifact/io.joern/c2cpg_3/4.0.707) · [PyTorch local setup](https://pytorch.org/get-started/locally/) · [PyG installation](https://pytorch-geometric.readthedocs.io/en/latest/notes/installation.html)

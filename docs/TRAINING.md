@@ -28,6 +28,39 @@ Graph exports are cached by graph schema and split hash. Re-run the same extract
 
 To activate weights, set ISVD_CHECKPOINT to the directory containing model.json and model.safetensors before launch, or place that pair under artifacts/current. The app verifies the weight SHA-256, schema and metadata. The training state is for resume. A local trained artifact can be copied between trusted workspace checkouts without the corpus or the optimizer state.
 
+## Validation grid and independent evaluation
+
+Reuse the full graph cache created above. The pilot command chooses the same deterministic 4,096 Devign selection used for this grid. The experiment launcher runs the committed variants and refits the validation winner on `data/selection.json` with four CPU threads. It caches complete trials and resumes an interrupted epoch checkpoint from the existing output directory. Use a new `--output` directory when changing the grid.
+
+~~~powershell
+.venv/Scripts/python.exe -m training.data graphs --limit 4096 --output data/joern-4096.json
+.venv/Scripts/python.exe -m training.experiments --full
+.venv/Scripts/python.exe -m evaluation.validation --linear --checkpoint artifacts/full --checkpoint artifacts/research/full-compact --output reports/model-research/reproduced-validation.json
+New-Item -ItemType Directory -Force data/primevul
+$test = 'https://huggingface.co/datasets/colin/PrimeVul/resolve/4fd7158322872d711e90f091dbd8673ef32cb1be/primevul_test.jsonl'
+curl.exe --fail --location $test --output data/primevul/test.jsonl
+.venv/Scripts/python.exe -m evaluation.independent prepare
+.venv/Scripts/python.exe -m evaluation.independent evaluate --checkpoint artifacts/full --output reports/model-research/reproduced-baseline.json
+.venv/Scripts/python.exe -m evaluation.independent evaluate --checkpoint artifacts/research/full-compact --output reports/model-research/reproduced-candidate.json
+~~~
+
+Freeze the checkpoint and operating threshold before using the independent evaluator. Leave its published aggregate results out of subsequent selection. The explicit digest check, filters, sample support and caveats are recorded in the [dataset audit](DATASET_AUDIT.md).
+
+### Optional frozen encoder probe
+
+The CodeBERT probe takes an official local Microsoft checkpoint and checks its weight digest before restricted weight loading. It runs offline once its optional dependency and checkpoint are present. Use the pinned revision below and leave the approximately 499 MB weight file outside Git. Downloads that time out can resume with `curl.exe --continue-at -`.
+
+~~~powershell
+.venv/Scripts/python.exe -m pip install --target .tools/codebert-deps transformers==4.57.6
+New-Item -ItemType Directory -Force .tools/codebert-base
+$base = 'https://huggingface.co/microsoft/codebert-base/resolve/3b0952feddeffad0063f274080e3c23d75e7eb39'
+foreach ($name in @('config.json','merges.txt','vocab.json','tokenizer_config.json','special_tokens_map.json','pytorch_model.bin')) {
+    curl.exe --fail --location "$base/$name" --output ".tools/codebert-base/$name"
+    if ($LASTEXITCODE) { throw "Download failed for $name" }
+}
+.venv/Scripts/python.exe -c "import runpy, sys; sys.path.append('.tools/codebert-deps'); runpy.run_module('evaluation.codebert_probe', run_name='__main__')" --weights .tools/codebert-base --output reports/model-research/reproduced-codebert.json
+~~~
+
 ## Cloud workflow
 
 Use [ISVD_Training.ipynb](../training/ISVD_Training.ipynb) for Colab or a compatible Linux notebook runtime. It checks out the development branch or uses an existing uploaded workspace, installs the pinned project tools, reproduces the split, runs Joern, and writes a resumable checkpoint before optional evaluation. An accelerator runtime has quota and session limits. Preserve your checkpoint directory between sessions if authorized to use your chosen storage. No cloud workflow is needed for local submission or scanning. [Colab usage limits](https://research.google.com/colaboratory/faq.html)
