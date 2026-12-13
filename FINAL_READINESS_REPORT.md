@@ -10,6 +10,7 @@
 - The full suite passed 37 tests with two upstream deprecation warnings. It covers real Joern, safetensors and Phi-3 Mini integration, asynchronous guidance, SQLite rollback, API boundaries, both themes, P01–P10 browser fixtures and a narrow layout. Ruff, Node syntax, `pip check` and PowerShell parser checks passed.
 - With Phi-3 Mini loaded, the live held-out browser replay displayed the flagged result and pending guidance in 4.140 seconds. The 37.556-second guidance stage returned an excerpt-grounded hypothesis. Clipboard text matched the saved report. The unflagged result appeared in 2.953 seconds. A cold replay crossed the 52-second guidance deadline and kept the prediction. The returned live remediation was generic and still requires a manual review of the field and its caller contract.
 - Detection-only timing completed on all 20 measured functions. Joern plus classifier time was 2.233 seconds median and 2.451 seconds p95. Warm browser timing includes the additional SQLite and polling steps.
+- The separate 20-case flagged benchmark saved every classification. It returned 17 grounded guidance reports, with three deadline fallbacks. Across all 20 cases, median time through the final guidance state was 32.266 seconds and p95 was 55.128 seconds. Among the 17 available reports, those values were 29.032 and 43.053 seconds.
 
 ## Observed model quality
 

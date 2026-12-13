@@ -10,6 +10,7 @@
 - Completed the frozen CodeBERT CPU probe after resuming the pinned weight download by range. The 192-function validation sample recorded F1 0.3582, FPR 0.2336 and ROC-AUC 0.5001. The result is under `reports/model-research/codebert-probe.json`.
 - Pushed verified model experiment milestone `8b09dd5` to `origin/development`.
 - The asynchronous application recheck passed all 37 tests and pushed `86135d9`. The shortened prompt retains a 52-second guidance deadline. Started separate 20-case timing rechecks for detection and flagged work with the current runtime. Logs are `.tools/readiness-latency-detection.log` and `.tools/readiness-latency-flagged.log`.
+- Both 20-case timing rechecks finished. Detection-only saved 20 predictions with 2.233 s median and 2.451 s p95 in graph and classification. The flagged run saved 20 predictions and returned 17 grounded reports with 32.266 s median and 55.128 s p95 through the final guidance state. The readiness package was pushed as `f82d492` before the timing evidence update.
 
 ## 13 December 2026
 
