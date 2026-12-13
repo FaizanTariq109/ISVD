@@ -1,5 +1,13 @@
 # Overnight report
 
+## Hybrid detection follow-up
+
+- Started from `106d9eb` and preserved the frozen GGNN and its earlier results. Exact replay from read-only history reproduced eight scores and all AST/CFG graphs. Native analyzers and contract checks recovered four reported misses and kept all four safer cases below review. These cases guided development.
+- Built the Joern dependency overlay, extracted Cppcheck and Clang into `.tools`, and added verdict provenance, static evidence, partial outcomes, history migration and grounded asynchronous guidance. Core application commit `9f30701` was pushed to `origin/development`. The full suite passed 51 tests. The final live replay showed a flagged divisor result in 8.000 seconds with an available grounded report and clipboard match, plus the guarded counterpart and two invalid inputs. The local v2 database and the retained SQLite v1 backup each passed integrity checks with all 41 original rows.
+- The new PrimeVul project complement evaluated 60 functions, including three positives. Hybrid F1 was 0.1818 and FPR was 0.1228. The commit complement evaluated 123 functions, including 24 positives. Hybrid F1 was 0.2128 and FPR was 0.1818. Hybrid recall matched the neural baseline on both and false alarms increased. Clang completed on four of 188 reserved functions, so its independent metrics remain unreported.
+- The Devign dependency feature probe reached validation F1 0.4276 with the auxiliary relationships and 0.3857 without them. The original deployed weights were preserved. The complete Juliet transfer, larger cloud training, public hosting, academic approval, usability sessions and final release acceptance remain open.
+- Exact commands and evidence are in [Hybrid detection](HYBRID_DETECTION_REPORT.md). Local logs are `.tools/hybrid-regression-final.log`, `.tools/hybrid-manual-final.log` and `.tools/hybrid-live-final.log`. Browser evidence is under `reports/screenshots/hybrid-final`.
+
 Updated 13 December 2026, Asia/Karachi. The native development build is verified. Formal release acceptance remains open. See [Final readiness](FINAL_READINESS_REPORT.md) for current evidence and exact reproduction commands.
 
 ## Readiness follow-up

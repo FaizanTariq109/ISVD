@@ -1,5 +1,7 @@
 # ISVD model card
 
+The neural checkpoint and feature input below are unchanged. The application now displays a separate hybrid verdict based on native findings, potential contracts and the frozen neural threshold. New independent comparisons found a modest increase in false positives and no additional held-out positives for the hybrid. The hybrid measures a decision policy, while this card describes trained weights. [Hybrid detection evidence](../HYBRID_DETECTION_REPORT.md)
+
 | Field | Active development checkpoint | Experimental compact checkpoint |
 | --- | --- | --- |
 | Version | `ggnn-4ef74e331928` | `ggnn-c9fad8d4f95d` |

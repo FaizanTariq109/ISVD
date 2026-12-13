@@ -1,6 +1,7 @@
 """Small standalone fixtures are parsed only and carry no executable harness."""
 
 from pathlib import Path
+import json
 import sqlite3
 from threading import Event
 
@@ -10,12 +11,14 @@ import pytest
 from app.main import create_app
 from conftest import FixtureOllama, PREDICTION
 from isvd.contracts import ContractAnalyzer
+from isvd.explanation import Ollama
 from isvd.graph import Cancelled
 from isvd.hybrid import decide
 from isvd.joern_graph import JoernExtractor
 from isvd.repository import Repository, SCHEMA, utcnow
 from isvd.service import ScanService
 from isvd.source import validate
+from isvd import static_analysis
 from isvd.static_analysis import NativeAnalyzer, StaticResult, configured_tools
 from isvd.tree_graph import TreeExtractor
 from test_workflow import HEADERS, terminal
@@ -43,6 +46,11 @@ def test_semantic_contract_pairs(rule, review, guarded):
     result = analyzer.analyze(validate(review.encode()), Event())
     assert [(item.rule, item.confidence) for item in result.findings] == [(rule, "potential")]
     assert not analyzer.analyze(validate(guarded.encode()), Event()).findings
+
+
+def test_capacity_guarded_use_of_same_copy_api():
+    source = validate(b"void put(const char *word){char slot[12]; if(strlen(word) >= 12) return; strcpy(slot,word);}")
+    assert not ContractAnalyzer().analyze(source, Event()).findings
 
 
 @pytest.mark.integration
@@ -75,6 +83,18 @@ def test_joern_dependencies_preserve_original_graph_input():
     augmented = extended.batch(sources, Event())["guarded"]
     assert baseline.nodes == augmented.nodes and baseline.edges == augmented.edges
     assert augmented.dependencies_ready and {row[2] for row in augmented.dependencies} == {"CDG", "REACHING_DEF"}
+
+
+@pytest.mark.integration
+def test_real_clang_reports_return_after_release(tmp_path):
+    tool = configured_tools(ROOT)[1]
+    if not tool.ready():
+        pytest.skip("Requires the local Clang build")
+    tool.workspace = tmp_path / "clang"
+    source = validate(b"int totals(void){int *p=malloc(sizeof(int)); if(!p)return 0; *p=8; free(p); return *p;}")
+    result = tool.analyze(source, Event())
+    assert result.status == "complete" and {finding.cwe for finding in result.findings} == {"CWE-416"}
+    assert not list(tool.workspace.iterdir())
 
 
 def test_static_evidence_publishes_without_model_and_preserves_split_status(tmp_path):
@@ -137,6 +157,37 @@ def test_native_analyzer_unavailable_and_cancelled(tmp_path):
     assert not (tmp_path / "workspace").exists()
 
 
+def test_native_deadline_kills_the_child_and_cleans_workspace(tmp_path, monkeypatch):
+    class WaitingChild:
+        pid = 88
+        returncode = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            pass
+
+        def poll(self):
+            return self.returncode
+
+        def kill(self):
+            self.returncode = -1
+
+        def wait(self):
+            return self.returncode
+
+    child = WaitingChild()
+    monkeypatch.setattr(static_analysis, "elevated_process", lambda: False)
+    monkeypatch.setattr(static_analysis.subprocess, "Popen", lambda *_args, **_kwargs: child)
+    monkeypatch.setattr(static_analysis.psutil, "Process", lambda _pid: None)
+    tool = NativeAnalyzer("cppcheck", tmp_path / "cppcheck.exe", tmp_path / "work", timeout=0)
+    tool.executable.touch()
+    result = tool.analyze(validate(PAIRS[1][2].encode()), Event())
+    assert child.returncode == -1 and result.status == "failed" and "resource limit" in result.limitation
+    assert not list(tool.workspace.iterdir())
+
+
 def test_confirmed_static_report_overrides_neural_negative():
     from dataclasses import replace
 
@@ -145,3 +196,21 @@ def test_confirmed_static_report_overrides_neural_negative():
     decision = decide(replace(PREDICTION, flagged=False, score=.1), "complete", [report])
     assert decision["flagged"] and decision["decision"] == "static_confirmed"
     assert decision["disagreement"] == "static_above_model" and decision["model"]["flagged"] is False
+
+
+def test_guidance_keeps_the_static_summary_and_matching_source_line(monkeypatch):
+    source = validate(b"int ratio(int count) {\n    return 10/count;\n}")
+    findings = decide(None, "unavailable", [ContractAnalyzer().analyze(source, Event())])["findings"]
+
+    async def generate(_self, payload, _cancel):
+        request = json.loads(payload["messages"][-1]["content"])
+        assert request["static_findings"][0]["rule"] == "nonzero-divisor"
+        return {"message": {"content": json.dumps({"summary": "An unrelated unsupported claim.",
+                                                     "evidence": ["return 10/count;"],
+                                                     "remediation": "Validate the divisor before dividing."})}}
+
+    monkeypatch.setattr(Ollama, "_generate", generate)
+    report = Ollama().explain_findings(source, findings, Event())
+    assert report["status"] == "available" and report["lines"] == [2]
+    assert report["summary"].startswith("Unproved nonzero divisor.")
+    assert report["remediation"] == "Validate the divisor before dividing."

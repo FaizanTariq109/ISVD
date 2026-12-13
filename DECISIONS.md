@@ -1,5 +1,11 @@
 # Technical decisions
 
+## Hybrid detection follow-up
+
+- Keep the original checkpoint threshold and feature input as a measured neural baseline. Export Joern dependency links separately. The matched motif probe checks their value without promoting an unverified checkpoint.
+- Store each static diagnostic and the neural prediction individually. A supported native citation or a potential contract finding raises a review result even below the neural threshold. Missing core coverage without a finding is an incomplete result.
+- Preserve legacy verdicts in the v2 history migration. Keep a private SQLite v1 rollback backup. Native code checks are local and require an unelevated user. A public or multi-tenant rollout needs a stronger isolation boundary.
+
 ## Release readiness follow-up
 
 - Keep the accepted checkpoint as the loopback default. Preserve the compact GGNN as a local opt-in candidate. Its higher external F1 comes with more false alarms and lower ROC-AUC and average precision. Release quality remains open.

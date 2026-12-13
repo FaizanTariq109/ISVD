@@ -173,7 +173,13 @@ class Ollama:
         request = {"source": context, "scope": "source excerpts", "static_findings": supplied}
         prompt = [{"role": "system", "content": SYSTEM + " Explain only a supplied finding. Keep potential findings uncertain."},
                   *EXAMPLES, {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
-        return self._report(source, context, candidates, True, prompt, cancel)
+        report = self._report(source, context, candidates, True, prompt, cancel)
+        if report["status"] == "available":
+            matched = next(item for item in selected if item["line"] in report["lines"])
+            detail = ("A static analyzer reported this diagnostic." if matched["confidence"] == "confirmed"
+                      else "Check whether surrounding code or callers establish the required condition.")
+            report["summary"] = f"{matched['category']}. {detail}"
+        return report
 
     def _report(self, source, context, candidates, excerpt, prompt, cancel):
         if not candidates:

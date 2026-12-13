@@ -1,5 +1,7 @@
 # ISVD final readiness report
 
+The hybrid follow-up recovered all four reported manual misses and left the four safer manual cases unflagged. Its independent F1 was **0.1818** on the new project subset and **0.2128** on the commit subset, below the provisional **0.70** target. The frozen GGNN performed slightly better on both. The full suite passed **51 tests**, including migration and partial results. The final live browser replay displayed a flagged result in **8.000 seconds**, then delivered source-grounded local guidance. Earlier scores and timing below refer to the preserved GGNN-only baseline. [Hybrid detection report](HYBRID_DETECTION_REPORT.md)
+
 **Status as of 13 December 2026, Asia/Karachi.** The native Windows development build is operational. It supports a local FYP demonstration and documented review. The model quality gate, five-person usability study and Product Owner sign-off remain open.
 
 ## Delivered and verified

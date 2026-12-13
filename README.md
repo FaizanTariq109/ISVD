@@ -1,5 +1,7 @@
 # ISVD
 
+ISVD now runs a hybrid review pipeline with the existing GGNN, local static analyzers and source-contract checks. The results keep the model score, evidence and detector status visible. See the [hybrid detection report](HYBRID_DETECTION_REPORT.md) for the manual replay and evaluation protocol.
+
 Intelligent Software Vulnerability Detection is a local web application for function-level C security triage. Joern extracts syntax and control flow, a trained relational GGNN scores the function, and local Phi-3 Mini can suggest remediation for flagged results. SQLite stores completed scans on the same device.
 
 ## Run on Windows
@@ -8,6 +10,7 @@ Install Python 3.12 x64. From the project root in PowerShell:
 
 ~~~powershell
 .\scripts\setup.ps1 -Development
+.\scripts\setup-analyzers.ps1
 .\scripts\launch.ps1
 ~~~
 

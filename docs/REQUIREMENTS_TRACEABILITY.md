@@ -1,5 +1,7 @@
 # Requirements traceability
 
+The hybrid extension preserves the SRS app workflows and adds native evidence, partial detections, analyzer disagreement and an optional model-only mode. FR-04 uses Joern AST and CFG for the frozen GGNN and exports bounded auxiliary dependency edges. FR-05 keeps the original score and adds a separate review decision. FR-06 through FR-08 expose detector evidence and constrain guidance to actual source lines. FR-09 through FR-12 were retested with migration, optional detectors and independent guidance. NFR-05 remains unmet. The five-person workflow and Product Owner sign-off remain pending. The hybrid design change requires academic review. [Hybrid evidence and verification](../HYBRID_DETECTION_REPORT.md)
+
 The implementation references SRS v1.0. Test status reflects current observed evidence. See reports/TESTING.md and OVERNIGHT_REPORT.md for execution details.
 
 | SRS ID | Implementation | Acceptance evidence | Status |

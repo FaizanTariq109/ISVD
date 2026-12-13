@@ -15,6 +15,10 @@ To compare a local checkpoint or run the demo on a separate history file, launch
 
 The Windows Python 3.12 development lock is in configs/windows-py312.lock.txt. To reproduce that environment, install CPU Torch from the PyTorch index as in setup, then install the lock with .venv/Scripts/python.exe -m pip install -r configs/windows-py312.lock.txt. The default setup pins the project's direct dependencies on Windows and Linux.
 
+Run `.\scripts\setup-analyzers.ps1` after the Python setup to extract the checked Cppcheck 2.22.0 and Clang 21.1.8 binaries with their dependencies into `.tools`. The analyzers expect an unelevated local account. You can point to an audited existing binary through `ISVD_CPPCHECK` or `ISVD_CLANG`. `/api/health` exposes configured detector availability. `ISVD_DETECTION_MODE=model` selects the previous decision behavior while preserving the migrated history format.
+
+History is upgraded from SQLite schema v1 to v2 automatically. Save a private SQLite backup before upgrading and use that backup with an older checkout. Run concurrent instances with separate databases. The local Windows setup remains the reference. Public hosting requires additional OS isolation and authentication for untrusted inputs.
+
 | Setting | Default |
 | --- | --- |
 | ISVD_CHECKPOINT | artifacts/current |

@@ -1,0 +1,164 @@
+{
+  "cohort_sha256": "3235357c5fa1d693a36b358f9bab3e4f432fdb0ee5d0acefb449daa7e1d5fdba",
+  "coverage": {
+    "clang:complete": 3,
+    "clang:failed": 124,
+    "cppcheck:complete": 127,
+    "ggnn:no_graph": 4,
+    "source-contracts:complete": 127
+  },
+  "cwe_positive_hits": {
+    "CWE-119": {
+      "ggnn": 1,
+      "hybrid": 1,
+      "positive": 3
+    },
+    "CWE-120": {
+      "positive": 1
+    },
+    "CWE-121": {
+      "positive": 1
+    },
+    "CWE-125": {
+      "ggnn": 1,
+      "hybrid": 1,
+      "positive": 2
+    },
+    "CWE-327": {
+      "positive": 1
+    },
+    "CWE-362": {
+      "positive": 1
+    },
+    "CWE-415": {
+      "positive": 1
+    },
+    "CWE-416": {
+      "positive": 3
+    },
+    "CWE-476": {
+      "ggnn": 1,
+      "hybrid": 1,
+      "positive": 5
+    },
+    "CWE-703": {
+      "positive": 2
+    },
+    "CWE-772": {
+      "positive": 1
+    },
+    "CWE-787": {
+      "ggnn": 2,
+      "hybrid": 2,
+      "positive": 3
+    }
+  },
+  "evaluated": 123,
+  "model_version": "ggnn-4ef74e331928",
+  "projects": 17,
+  "protocol": "primevul-commit-complement-v1",
+  "reserved": 127,
+  "results": {
+    "clang": {
+      "count": 3,
+      "status": "insufficient_support"
+    },
+    "cppcheck": {
+      "accuracy": 0.7479674796747967,
+      "confusion_matrix": {
+        "fn": 24,
+        "fp": 7,
+        "tn": 92,
+        "tp": 0
+      },
+      "count": 123,
+      "f1": 0.0,
+      "fnr": 1.0,
+      "fpr": 0.0707070707070707,
+      "negative": 99,
+      "positive": 24,
+      "pr_auc_average_precision": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": null
+    },
+    "ggnn": {
+      "accuracy": 0.7154471544715447,
+      "confusion_matrix": {
+        "fn": 19,
+        "fp": 16,
+        "tn": 83,
+        "tp": 5
+      },
+      "count": 123,
+      "f1": 0.2222222222222222,
+      "fnr": 0.7916666666666666,
+      "fpr": 0.16161616161616163,
+      "negative": 99,
+      "positive": 24,
+      "pr_auc_average_precision": 0.24840472468156044,
+      "precision": 0.23809523809523808,
+      "recall": 0.20833333333333334,
+      "roc_auc": 0.614057239057239
+    },
+    "hybrid": {
+      "accuracy": 0.6991869918699187,
+      "confusion_matrix": {
+        "fn": 19,
+        "fp": 18,
+        "tn": 81,
+        "tp": 5
+      },
+      "count": 123,
+      "f1": 0.2127659574468085,
+      "fnr": 0.7916666666666666,
+      "fpr": 0.18181818181818182,
+      "negative": 99,
+      "positive": 24,
+      "pr_auc_average_precision": null,
+      "precision": 0.21739130434782608,
+      "recall": 0.20833333333333334,
+      "roc_auc": null
+    },
+    "source-contracts": {
+      "accuracy": 0.8048780487804879,
+      "confusion_matrix": {
+        "fn": 24,
+        "fp": 0,
+        "tn": 99,
+        "tp": 0
+      },
+      "count": 123,
+      "f1": 0.0,
+      "fnr": 1.0,
+      "fpr": 0.0,
+      "negative": 99,
+      "positive": 24,
+      "pr_auc_average_precision": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": null
+    },
+    "static_union": {
+      "accuracy": 0.7479674796747967,
+      "confusion_matrix": {
+        "fn": 24,
+        "fp": 7,
+        "tn": 92,
+        "tp": 0
+      },
+      "count": 123,
+      "f1": 0.0,
+      "fnr": 1.0,
+      "fpr": 0.0707070707070707,
+      "negative": 99,
+      "positive": 24,
+      "pr_auc_average_precision": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": null
+    }
+  },
+  "threshold": 0.53,
+  "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+}

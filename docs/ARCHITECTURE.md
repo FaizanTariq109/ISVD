@@ -9,10 +9,15 @@ flowchart LR
     Joern["Joern C frontend · private AST and CFG"]
     Features["PyG · kind/token IDs and relation types"]
     GGNN["CPU GGNN · score and threshold"]
+    Static["Cppcheck, Clang and source contracts · findings"]
+    Policy["Hybrid review policy · separate outputs"]
     Phi["Bounded guidance worker · local Ollama Phi-3 Mini"]
     Store[("SQLite · classification and guidance status")]
     Browser --> API --> Validator --> Worker --> Joern --> Features --> GGNN
-    GGNN --> Store
+    GGNN --> Policy
+    Worker --> Static --> Policy
+    Joern -- "Reaching definitions and control dependencies" --> Policy
+    Policy --> Store
     Store -- "Saved flagged result" --> Phi
     Phi -- "Grounded guidance or terminal status" --> Store
     API --> Store
@@ -30,8 +35,9 @@ Phi-3 Mini receives the flagged source and score as JSON data with two defensive
 ~~~mermaid
 erDiagram
     MODEL ||--o{ PREDICTION : defines
-    SCAN ||--|| PREDICTION : owns
-    PREDICTION ||--o| REPORT : may_have
+    SCAN ||--o| PREDICTION : may_have
+    SCAN ||--o| DETECTION : may_have
+    SCAN ||--o| REPORT : may_have
     MODEL {
         text version PK
         text schema
@@ -56,6 +62,13 @@ erDiagram
         text scan_id PK,FK
         text payload
     }
+    DETECTION {
+        text scan_id PK,FK
+        int flagged
+        text payload
+    }
 ~~~
 
-Schema version is tracked in PRAGMA user_version. Foreign keys and secure_delete are enabled per connection. Parameterized SQL handles queries. Deletion cascades from scan to prediction and report. Model metadata remains available for provenance. Filesystem backups and other copies are governed by the operating system.
+The v2 migration preserves scans, model predictions and reports. It adds a detection record and permits a static result without a usable neural prediction. Foreign keys and secure_delete are enabled per connection. Deletion cascades through detection, prediction and report. Model metadata remains available for provenance.
+
+Native analyzers receive directive-masked source in disposable workspaces and run under an unelevated account with fixed arguments, deadlines, output limits and RSS monitoring. Joern exports bounded auxiliary links without altering the original GGNN feature input. Static findings can publish if core components fail. Phi-3 Mini uses selected static findings with nearby lines when available, and the grounding check restricts its evidence to reported source lines. See [Hybrid detection](../HYBRID_DETECTION_REPORT.md).

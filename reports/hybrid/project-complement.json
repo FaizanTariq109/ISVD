@@ -1,0 +1,128 @@
+{
+  "cohort_sha256": "0dede4ce6c754491a6ca04b140048b23e41befad78976bb5994d9ac4b0257ef1",
+  "coverage": {
+    "clang:complete": 1,
+    "clang:failed": 60,
+    "cppcheck:complete": 61,
+    "ggnn:no_graph": 1,
+    "source-contracts:complete": 61
+  },
+  "cwe_positive_hits": {
+    "CWE-125": {
+      "positive": 1
+    },
+    "CWE-787": {
+      "ggnn": 1,
+      "hybrid": 1,
+      "positive": 2
+    }
+  },
+  "evaluated": 60,
+  "model_version": "ggnn-4ef74e331928",
+  "projects": 24,
+  "protocol": "primevul-project-complement-v1",
+  "reserved": 61,
+  "results": {
+    "clang": {
+      "count": 1,
+      "status": "insufficient_support"
+    },
+    "cppcheck": {
+      "accuracy": 0.9333333333333333,
+      "confusion_matrix": {
+        "fn": 3,
+        "fp": 1,
+        "tn": 56,
+        "tp": 0
+      },
+      "count": 60,
+      "f1": 0.0,
+      "fnr": 1.0,
+      "fpr": 0.017543859649122806,
+      "negative": 57,
+      "positive": 3,
+      "pr_auc_average_precision": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": null
+    },
+    "ggnn": {
+      "accuracy": 0.8666666666666667,
+      "confusion_matrix": {
+        "fn": 2,
+        "fp": 6,
+        "tn": 51,
+        "tp": 1
+      },
+      "count": 60,
+      "f1": 0.2,
+      "fnr": 0.6666666666666666,
+      "fpr": 0.10526315789473684,
+      "negative": 57,
+      "positive": 3,
+      "pr_auc_average_precision": 0.262987012987013,
+      "precision": 0.14285714285714285,
+      "recall": 0.3333333333333333,
+      "roc_auc": 0.7953216374269005
+    },
+    "hybrid": {
+      "accuracy": 0.85,
+      "confusion_matrix": {
+        "fn": 2,
+        "fp": 7,
+        "tn": 50,
+        "tp": 1
+      },
+      "count": 60,
+      "f1": 0.18181818181818182,
+      "fnr": 0.6666666666666666,
+      "fpr": 0.12280701754385964,
+      "negative": 57,
+      "positive": 3,
+      "pr_auc_average_precision": null,
+      "precision": 0.125,
+      "recall": 0.3333333333333333,
+      "roc_auc": null
+    },
+    "source-contracts": {
+      "accuracy": 0.95,
+      "confusion_matrix": {
+        "fn": 3,
+        "fp": 0,
+        "tn": 57,
+        "tp": 0
+      },
+      "count": 60,
+      "f1": 0.0,
+      "fnr": 1.0,
+      "fpr": 0.0,
+      "negative": 57,
+      "positive": 3,
+      "pr_auc_average_precision": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": null
+    },
+    "static_union": {
+      "accuracy": 0.9333333333333333,
+      "confusion_matrix": {
+        "fn": 3,
+        "fp": 1,
+        "tn": 56,
+        "tp": 0
+      },
+      "count": 60,
+      "f1": 0.0,
+      "fnr": 1.0,
+      "fpr": 0.017543859649122806,
+      "negative": 57,
+      "positive": 3,
+      "pr_auc_average_precision": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": null
+    }
+  },
+  "threshold": 0.53,
+  "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+}

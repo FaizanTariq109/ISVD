@@ -1,5 +1,11 @@
 # Progress
 
+## Hybrid detection follow-up
+
+- Resumed the verified development branch at `106d9eb`. Matched the eight consecutive manual C scans in `.runtime/history.sqlite3` read-only. AST and CFG extraction and the GGNN reproduced all eight stored scores exactly. No submitted source or scan IDs are staged for Git.
+- Built and ran the Joern reaching-definition and control-dependence overlay while preserving the frozen AST and CFG model input. Installed the free Cppcheck 2.22.0 administrative image in the workspace without a system install. Added the contract checks and partial-result integration. Local audit data is `.runtime/manual-hybrid-audit.json`.
+- Reserved an unused PrimeVul project complement for an independent evaluation. The reservation command is `.venv/Scripts/python.exe -m evaluation.hybrid_holdout reserve` and its log is `.tools/hybrid-reserve.log`.
+
 ## Release readiness follow-up
 
 - Preserved accepted commit `e1f702b`, the active checkpoint in `artifacts/current` and the original evaluation files. Experimental work writes to `artifacts/research`. Started the seeded validation-only experiment grid and full refit. The resumable command is `.venv/Scripts/python.exe -m training.experiments --full` and the launcher log is `.tools/research-grid.log`.

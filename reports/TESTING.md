@@ -1,5 +1,7 @@
 # ISVD verification
 
+The hybrid milestone passed 51 tests. Its real browser replay verified separate detection evidence, source-line navigation, both themes, invalid-input rejection and clipboard parity with grounded local guidance. See [Hybrid detection](../HYBRID_DETECTION_REPORT.md#application-verification).
+
 | Check | Command | Evidence |
 | --- | --- | --- |
 | Backend unit and integration tests | .venv/Scripts/python.exe -m pytest -q -m "not browser" | Input limits and UTF-8 decoding, PyG shape, thresholding, mocked explanation, repository rollback and cascade, API behavior, worker cancellation, and real Joern and GGNN inference |

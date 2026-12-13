@@ -1,5 +1,11 @@
 # Dataset audit
 
+## Hybrid follow-up cohorts
+
+The historical material below remains frozen. The hybrid evaluation reserved 61 functions from 24 project slugs with no records in the previously evaluated PrimeVul cohort. The supplemental stratum reserved 127 functions from 17 projects with disjoint commits and excluded the project-stratum commits. Both filtered Devign and prior-cohort normalized exact and approximate clones. Neither was used for detector selection or model fitting. The remaining 60 and 123 matched functions include three and 24 positives, respectively. Project slugs and capped clone search can miss upstream aliases. See [hybrid evaluation](../HYBRID_DETECTION_REPORT.md#measured-results).
+
+Juliet 1.3 provides source/sink templates across many CWEs and works for a separate family-level synthetic benchmark. Keep variants and good/bad siblings together and record any changes made to isolate a function. Its public-domain and CC0 terms are documented by NIST. Big-Vul and DiverseVul provide larger real-world function corpora. Their project and patch history can overlap with other corpora and their upstream code requires a license review before redistribution. Neither was used to train this round. [NIST Juliet](https://samate.nist.gov/SARD/test-suites/112) · [Big-Vul](https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset) · [DiverseVul](https://github.com/wagner-group/diversevul)
+
 ## Devign training distribution
 
 The pinned CodeXGLUE distribution contains 27,318 functions from FFmpeg and QEMU. The audit removed 4,988 records with unsupported syntax or scope, 23 oversized records, 154 members of exact duplicate groups with conflicting labels, and four redundant exact duplicates. It retained 22,149. A project and commit group, normalized clone group, or detected near-clone group stays in one partition. The audit found 8,799 connected groups, including one with 3,603 functions. It performed 925 near-duplicate unions, with capped candidate buckets in 445 cases. The integration test verifies split disjointness for grouped records and project–commit pairs. [Pinned CodeXGLUE dataset](https://huggingface.co/datasets/google/code_x_glue_cc_defect_detection/tree/69bd48c03223c2104342acd9a807caf61ac3efb8) · [Devign paper](https://proceedings.neurips.cc/paper/2019/hash/49265d2447bc3bbfe9e76306ce40a31f-Abstract.html)
