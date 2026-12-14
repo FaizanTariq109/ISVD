@@ -1,5 +1,17 @@
 # ISVD delivery
 
+## FYP 1 research and FYP 2 preparation
+
+| Research thread | Current evidence | Next comparison |
+| --- | --- | --- |
+| Real-world data and calibration | 14,319 grouped training functions and separate calibration and validation projects. The Big-Vul reservation stays sealed. | Add independently verified positive support and compare prevalence-sensitive calibration on the same frozen development folds. |
+| Neural training | Actual T4 fine-tuning of two base encoders in V2 and the expanded V3 learning run. | Complete matched objective, context and adapter comparisons. Consider the pinned C-aware CodeT5+ or VulBERTa backbone after artifact provenance checks. |
+| Paired learning | Template-separated Juliet and 65 real training pairs whose before and after versions already exist in one approved fold. | Measure synthetic transfer and real paired ranking with more project-disjoint validation pairs. |
+| Graphs and project context | Frozen GGNN, matched dependency study and static-analysis coverage. | Compare statement-level edge-aware graphs at common coverage. Recover genuine project compilation metadata for a separate research workflow. |
+| Checkpoint durability | Per-file SHA-256 and atomic verified checkpoint mirror. | Prove provider-to-workstation recovery or use an approved persistent private directory for active training. |
+
+FYP 2 remains the appropriate stage for usability participation, academic approval, Product Owner sign-off and final acceptance. [V3 research report](MODEL_RESEARCH_V3_REPORT.md)
+
 | Milestone | Exit evidence |
 | --- | --- |
 | P0 Audit and architecture | Verified tool inventory, reference review, graph and ML smokes, traceability |

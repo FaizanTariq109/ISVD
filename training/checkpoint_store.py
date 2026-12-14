@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+from tempfile import TemporaryDirectory
 
 from training.acquire_v2 import digest
 from training.data import write_json
@@ -39,12 +40,13 @@ def mirror(directory, destination):
         if verify(destination) != expected:
             raise ValueError("An existing checkpoint has different content.")
         return
-    pending = destination.with_suffix(".pending")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(directory, pending)
-    if verify(pending) != expected:
-        raise ValueError("The checkpoint copy failed verification.")
-    pending.replace(destination)
+    with TemporaryDirectory(prefix=".checkpoint-", dir=destination.parent) as scratch:
+        pending = Path(scratch) / destination.name
+        shutil.copytree(directory, pending)
+        if verify(pending) != expected:
+            raise ValueError("The checkpoint copy failed verification.")
+        pending.replace(destination)
 
 
 def main():

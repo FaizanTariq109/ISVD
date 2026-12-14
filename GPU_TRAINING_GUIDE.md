@@ -1,5 +1,17 @@
 # ISVD GPU training guide
 
+## FYP 1 V3 workflow
+
+Open the [V3 notebook](training/ISVD_GPU_Research_V3.ipynb) in a private free CUDA session. It selects the correct workspace for Colab or Kaggle. Start with `expanded-weighted`, then use the same seed and calibration and validation folds for `baseline-weighted`. The expanded run changes both the negative support and the number of updates at a fixed epoch count. The separate profiles let you change focal loss, sampling, pooling, LoRA targets, context length or the fine-tuning regime independently. Each report records its parameters, accelerator, FP16 or BF16 mode, optimizer updates and token coverage. [V3 research report](MODEL_RESEARCH_V3_REPORT.md)
+
+`PRIVATE_STORE` can point to an already accessible, private persistent directory. The trainer writes the epoch locally, verifies a SHA-256 manifest and atomically copies the epoch to the selected store. Use `python -m training.checkpoint_store <epoch-directory>` to verify recovery and add `--copy-to <private-destination>` to make a checked copy. Keep the matching `training.json` with the epoch and resume from the latest complete checkpoint. Colab runtime storage expires. The previous V2 runtime expired before a workstation copy was confirmed. Kaggle account phone verification currently blocks GPU and Internet.
+
+`python -m training.research_v3_data` reproduces the expanded index on the reference workstation. It admits data from verified V2 development projects and reads only the Big-Vul commit column for exclusion. The sealed manifest and external benchmark remain untouched. Verify the generated development manifest against the published audit before training. [V3 dataset audit](reports/research-v3/dataset-audit.json)
+
+For the synthetic study, acquire the pinned Juliet ZIP with `training.acquire_v2 juliet` and run `training.juliet_pairs --directory <public-data-directory> --examples <local-manifest>`. Run `training.juliet_pretrain` with that `--manifest`, the same public data `--directory`, and `--real-development-index configs/research-v3-development.json` for screening against the real development calibration and validation folds. Compare `--mode binary` and `--mode pairwise-cwe` on the same synthetic folds. The synthetic trainer evaluates only its synthetic validation fold. For a transfer study, supply a screened synthetic epoch to the real trainer using `--warm-start <epoch-directory>` and compare with a fresh-optimizer control. Keep both sources and weights out of Git.
+
+`evaluation.research_v3_diagnostics` replays a saved real development checkpoint on CUDA, reports per-CWE recall and project bootstrap intervals, and profiles encoded single-function inference. It accepts a local audited pair manifest from `training.primevul_pair_audit --source <pinned-paired-train-jsonl>` for a separate before/fixed check using V3 validation anchors. This path reads only development data.
+
 The stable hybrid detector runs locally at [127.0.0.1:8765](http://127.0.0.1:8765) independently of training. The GPU workflows download public, pinned inputs directly into a private session. Keep application history, submitted functions, raw derived indexes for the external test and credentials outside the notebook. Preserve the tested checkpoint while research models are evaluated. [Stable baseline and rollback](docs/STABLE_HYBRID_BASELINE.md)
 
 ## Launch the same workflow on either provider

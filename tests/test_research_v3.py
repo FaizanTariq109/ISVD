@@ -1,12 +1,16 @@
 import json
+import ast
 
 import numpy as np
 import pytest
 import torch
 
 from training.checkpoint_store import mirror, seal, verify
+from training.build_v3_notebook import build
 from training.data import shingle_set
 from training.gpu_finetune_v2 import pool_logits
+from training.juliet_pairs import candidate
+from training.juliet_pretrain import paired_loss, paired_metrics
 from training.research_v2_data import signature
 from training.research_v3_data import CloneIndex, fold
 from training.research_v3_objectives import calculate, fit_calibration, objective, operating_point
@@ -58,3 +62,29 @@ def test_verified_checkpoint_mirror_is_idempotent_and_detects_corruption(tmp_pat
     (private / "training-state.pt").write_bytes(b"corrupt fixture")
     with pytest.raises(ValueError, match="SHA-256"):
         verify(private)
+
+
+def test_synthetic_pair_requires_a_matching_annotation_and_masks_labels():
+    filename = "CWE369_Divide_by_Zero__example_01.c"
+    source = "int bad(int count) {\n    return 10/count; /* label marker */\n}\n"
+    source += "int goodG2B(int count) { return count ? 10/count : 0; }\n"
+    pair = candidate(filename, source, {2})
+    assert pair is not None and pair.cwe == 369 and pair.family.endswith("example")
+    assert "goodG2B" not in pair.comparison and "label marker" not in pair.before
+    assert candidate(filename, source, {4}) is None
+
+
+def test_paired_objective_penalizes_fix_reversal():
+    directed = torch.tensor([[0., 3.], [3., 0.]])
+    assert paired_loss(directed, "pairwise") < paired_loss(directed.flip(0), "pairwise")
+    result = paired_metrics(np.array([.7, .2, .8, .9]), [369, 369])
+    assert result["correct_order"] == result["both_correct"] == 1
+    assert result["per_cwe"]["369"] == {"support": 2, "ordered": 1, "both_correct": 1}
+
+
+def test_v3_notebook_only_acquires_the_public_training_corpus():
+    for cell in build()["cells"]:
+        if cell["cell_type"] == "code":
+            source = "".join(cell["source"])
+            ast.parse(source)
+            assert "sealed-bigvul" not in source and "drive.mount" not in source

@@ -18,6 +18,7 @@ from torch import nn
 from torch.utils.data import DataLoader, WeightedRandomSampler
 
 from isvd.source import isolated_source, validate
+from training.acquire_v2 import digest as path_digest
 from training.checkpoint_store import MANIFEST, mirror, seal, verify
 from training.data import ROOT, write_json
 from training.research_v2_data import PROTOCOL, raw_rows
@@ -240,11 +241,14 @@ def main():
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--warm-start", type=Path, help="Use a verified synthetic LoRA epoch with a fresh optimizer.")
     args = parser.parse_args()
     if min(args.epochs, args.batch_size, args.patience, args.accumulation, args.max_windows) < 1:
         parser.error("Epoch, batch, patience, accumulation and window counts must be positive.")
     if min(args.train_limit, args.validation_limit) < 0 or not math.isfinite(args.lr) or args.lr <= 0:
         parser.error("Limits must be nonnegative and learning rate must be positive.")
+    if args.warm_start and (args.resume or args.fine_tune != "lora" or args.lora_rank != 8 or args.lora_layers != "qv"):
+        parser.error("Synthetic warm starts use the existing rank-8 query/value adapter and a fresh optimizer.")
     if not torch.cuda.is_available():
         raise SystemExit("A CUDA GPU is required for this training run.")
     args.output.mkdir(parents=True, exist_ok=True)
@@ -257,7 +261,16 @@ def main():
     _, revision, expected = MODELS[args.encoder]
     if args.resume and (args.resume / MANIFEST).is_file():
         verify(args.resume)
-    net, tokenizer = pretrained_encoder(args.encoder, args.fine_tune, args.resume / "model" if args.resume else None,
+    seed_checkpoint = args.resume or args.warm_start
+    warm_hash = None
+    if args.warm_start:
+        verify(args.warm_start)
+        synthetic = torch.load(args.warm_start / "training-state.pt", weights_only=True, map_location="cpu")["experiment"]
+        if (synthetic.get("partition") != "synthetic_only" or synthetic.get("encoder") != args.encoder
+                or synthetic.get("screened_real_development_sha256") != path_digest(args.index)):
+            raise ValueError("Use a synthetic adapter screened against this real development index.")
+        warm_hash = path_digest(args.warm_start / "model" / "adapter_model.safetensors")
+    net, tokenizer = pretrained_encoder(args.encoder, args.fine_tune, seed_checkpoint / "model" if seed_checkpoint else None,
                                         lora_rank=args.lora_rank, lora_layers=args.lora_layers)
     net.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     net.cuda()
@@ -265,14 +278,18 @@ def main():
     optimizer = torch.optim.AdamW(params, lr=args.lr)
     dtype = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 and torch.cuda.is_bf16_supported() else torch.float16
     scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
-    excluded = {"directory", "index", "output", "resume", "epochs", "checkpoint_store"}
+    excluded = {"directory", "index", "output", "resume", "epochs", "checkpoint_store", "warm_start"}
     experiment = {key: value for key, value in vars(args).items() if key not in excluded}
     experiment.update({"development_index_sha256": sha256(args.index.read_bytes()).hexdigest(),
                        "model_revision": revision, "base_weights_sha256": expected})
+    if warm_hash is not None:
+        experiment["synthetic_warm_start_sha256"] = warm_hash
     history, first_epoch, best, stale = [], 1, (-1., -1.), 0
     if args.resume:
         state = torch.load(args.resume / "training-state.pt", weights_only=True, map_location="cpu")
         settings = {key: parser.get_default(key) for key in ("train_cohort", "objective", "sampling", "pooling", "lora_rank", "lora_layers")}
+        if "synthetic_warm_start_sha256" in state["experiment"]:
+            experiment["synthetic_warm_start_sha256"] = state["experiment"]["synthetic_warm_start_sha256"]
         if {**settings, **state["experiment"]} != experiment:
             raise ValueError("Resume requires identical model, input manifest and settings.")
         optimizer.load_state_dict(state["optimizer"])
