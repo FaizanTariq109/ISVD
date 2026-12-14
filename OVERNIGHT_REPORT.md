@@ -1,5 +1,13 @@
 # Overnight report
 
+## 15 December 2026 FYP 1 V4 research checkpoint
+
+- Kaggle verification is complete. Private Tesla T4 version `382877831` completed 502 updates on 4,015 length-matched training functions. Development validation F1 was 0.1068 at FPR 0.2454. The archive export failed after training. The repaired retry `382881881` is queued and currently shows no saved output. Colab recovered a free T4 and began separate V4 synthetic and transfer experiments using code at `a8f837d`. [V4 report](MODEL_RESEARCH_V4_REPORT.md)
+- Finished project-disjoint shortcut controls and source-preserved Juliet audits. Formatting alone reached real development F1 0.1680. On synthetic validation, declarations alone reached F1 1.0000 and names and comments also performed strongly. The stable GGNN preserved its scores on all covered indentation, comment-removal and conservative parameter-renaming variants, with only two cases eligible for renaming. [V4 evidence](reports/research-v4/)
+- Verified both MegaVul shards locally. The real pair audit retained 161 training, 23 calibration and 21 validation pairs. The original GGNN ranked 10 of 20 fully covered pairs correctly and the dependency-aware GGNN ranked seven. Both had zero fully correct pairs at their retained thresholds. The Big-Vul SHA-256 still matches its commitment. The hybrid application is healthy and both SQLite integrity checks passed, with all 41 original scans in 43 current rows. FYP 2 acceptance remains pending. [Real pair evidence](reports/research-v4/pair-baselines.json)
+- The first Colab body-only synthetic trial completed 256 updates, reached F1 0.8875 and produced a verified archive inside the private runtime. A workstation copy remains unverified. The category-aware synthetic run, warm transfer and four real-pair objectives were queued in the same private notebook. [GPU evidence](reports/research-v4/colab-juliet-ablations.json)
+- The verified suite passed 75 tests in 115.71 seconds with two upstream deprecation warnings. Ruff, JavaScript syntax and Git whitespace checks passed. The local test log is `.tools/research-v4-post-pair-tests.log`.
+
 ## 14 December 2026 FYP 1 V3 research checkpoint
 
 - Ran actual free Colab Tesla T4 fine-tuning on 14,319 grouped functions and a 4,015-function matched-size control. Their selected development F1 values were 0.1789 and 0.1806. A token-and-line-count control reached F1 0.1933 and FPR 0.0404, with recall 0.1797. Prepared a length-matched dataset with the same positive support and evaluation folds for the next GPU allocation. [Matched research results](MODEL_RESEARCH_V3_REPORT.md#matched-controls-and-the-length-confound)

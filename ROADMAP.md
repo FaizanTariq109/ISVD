@@ -2,6 +2,8 @@
 
 ## FYP 1 research and FYP 2 preparation
 
+The V4 Kaggle length-matched comparison completed both training epochs and reached development F1 0.1068. Next prioritize verified pair provenance, context-preserving change representations and an objective comparison with adequate project-level pair support. The private checkpoint-export retry remains queued. Feature views and perturbation checks are now reproducible. [V4 research status](MODEL_RESEARCH_V4_REPORT.md)
+
 | Research thread | Current evidence | Next comparison |
 | --- | --- | --- |
 | Real-world data and calibration | 14,319 grouped training functions and separate calibration and validation projects. The Big-Vul reservation stays sealed. | Add independently verified positive support and compare prevalence-sensitive calibration on the same frozen development folds. |

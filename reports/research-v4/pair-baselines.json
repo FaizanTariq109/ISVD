@@ -1,0 +1,154 @@
+{
+  "checkpoints": {
+    "dependency_ggnn": {
+      "threshold": 0.51,
+      "weights_sha256": "affe537c92bedc87bfb9649ff34f68eb81536df9bb2981344c5335f1404d7d27"
+    },
+    "ggnn": {
+      "threshold": 0.53,
+      "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+    }
+  },
+  "function_coverage": {
+    "clang:missing_project_context": 42,
+    "cppcheck:complete": 42,
+    "dependency_ggnn:complete": 41,
+    "dependency_ggnn:no_graph": 1,
+    "ggnn:complete": 41,
+    "ggnn:no_graph": 1,
+    "hybrid:complete": 41,
+    "hybrid:partial": 1,
+    "source-contracts:complete": 42
+  },
+  "length_change_support": {
+    "fixed_equal_length": 1,
+    "fixed_longer": 18,
+    "fixed_shorter": 2
+  },
+  "manifest_sha256": "5d9910d642c9386925a4261226f6182e49bcc00465fdba46df3f3d532c1c2111",
+  "pair_support": {
+    "commits": 17,
+    "cve_groups": 16,
+    "cwe_support": {
+      "CWE-119": 4,
+      "CWE-120": 7,
+      "CWE-190": 2,
+      "CWE-369": 1,
+      "CWE-415": 1,
+      "CWE-476": 1,
+      "CWE-617": 2,
+      "CWE-703": 1,
+      "CWE-77": 1,
+      "CWE-787": 1
+    },
+    "pairs": 21,
+    "projects": 14,
+    "source_support": {
+      "megavul": 16,
+      "primevul": 5
+    }
+  },
+  "paired_outcomes": {
+    "clang": {
+      "all": {
+        "both_correct": 0,
+        "correct_order": 0,
+        "covered": 0,
+        "reversed_order": 0,
+        "ties": 0
+      }
+    },
+    "cppcheck": {
+      "all": {
+        "both_correct": 0,
+        "correct_order": 0,
+        "covered": 21,
+        "reversed_order": 0,
+        "ties": 21
+      }
+    },
+    "dependency_ggnn": {
+      "all": {
+        "both_correct": 0,
+        "correct_order": 7,
+        "covered": 20,
+        "reversed_order": 12,
+        "ties": 1
+      },
+      "by_length_change": {
+        "fixed_equal_length": {
+          "both_correct": 0,
+          "correct_order": 0,
+          "covered": 1,
+          "reversed_order": 0,
+          "ties": 1
+        },
+        "fixed_longer": {
+          "both_correct": 0,
+          "correct_order": 5,
+          "covered": 17,
+          "reversed_order": 12,
+          "ties": 0
+        },
+        "fixed_shorter": {
+          "both_correct": 0,
+          "correct_order": 2,
+          "covered": 2,
+          "reversed_order": 0,
+          "ties": 0
+        }
+      }
+    },
+    "ggnn": {
+      "all": {
+        "both_correct": 0,
+        "correct_order": 10,
+        "covered": 20,
+        "reversed_order": 9,
+        "ties": 1
+      },
+      "by_length_change": {
+        "fixed_equal_length": {
+          "both_correct": 0,
+          "correct_order": 0,
+          "covered": 1,
+          "reversed_order": 0,
+          "ties": 1
+        },
+        "fixed_longer": {
+          "both_correct": 0,
+          "correct_order": 8,
+          "covered": 17,
+          "reversed_order": 9,
+          "ties": 0
+        },
+        "fixed_shorter": {
+          "both_correct": 0,
+          "correct_order": 2,
+          "covered": 2,
+          "reversed_order": 0,
+          "ties": 0
+        }
+      }
+    },
+    "hybrid": {
+      "all": {
+        "both_correct": 0,
+        "correct_order": 0,
+        "covered": 21,
+        "reversed_order": 2,
+        "ties": 19
+      }
+    },
+    "source-contracts": {
+      "all": {
+        "both_correct": 0,
+        "correct_order": 0,
+        "covered": 21,
+        "reversed_order": 0,
+        "ties": 21
+      }
+    }
+  },
+  "partition": "v4_real_development_pairs"
+}

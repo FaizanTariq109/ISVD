@@ -1,5 +1,9 @@
 # Technical decisions
 
+## 15 December 2026 source-preserved evaluation
+
+Keep declarations and function bodies intact in the research corpus. Bind shortcut diagnostics to explicitly recorded model input views and apply source transformations only after a syntax and lexical equivalence check. For the paired MegaVul mirror, derive fixing commits from public commit URLs and corroborate both code versions in eligible DiverseVul development projects. Preserve the sealed Big-Vul commitment. [V4 evidence](MODEL_RESEARCH_V4_REPORT.md)
+
 ## 14 December 2026 V3 experiment controls
 
 The expanded, cold-control and synthetic-transfer fits share project-disjoint calibration and validation folds. The length-only control motivated a same-size training cohort with negative lexical lengths matched to the positives. The Juliet paired protocol now removes outer function linkage before clone screening. Keep historical Juliet V1 results and its declaration-only audit as evidence of the confound. The live hybrid remains the demonstration baseline while these research controls are evaluated. [V3 experiment protocol](MODEL_RESEARCH_V3_REPORT.md)

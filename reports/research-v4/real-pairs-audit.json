@@ -1,0 +1,147 @@
+{
+  "counts": {
+    "ambiguous_group": 2,
+    "candidate_groups": 16820,
+    "cross_fold_commit_or_cve": 8,
+    "duplicate_same_label_candidate": 1,
+    "exact_other_fold_or_repeated_side": 181,
+    "missing_group_metadata_or_label": 6,
+    "one_label_only": 169,
+    "other_or_missing_language": 3267,
+    "outside_development_projects_or_public_bigvul_commit": 15297,
+    "raw_rows": 7578,
+    "scoped_label_0": 1050,
+    "scoped_label_1": 1144,
+    "unchanged_function_body": 1,
+    "unconfirmed_diversevul_side_or_label_conflict": 1128,
+    "unsupported_single_function": 2111
+  },
+  "development_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8",
+  "manifest_sha256": "5d9910d642c9386925a4261226f6182e49bcc00465fdba46df3f3d532c1c2111",
+  "protocol": "isvd-development-pairs-v4",
+  "sources": {
+    "megavul": {
+      "candidate_groups": 15813,
+      "files_sha256": {
+        "train-00000-of-00002.parquet": "20fc477e9c68c978da2b894324c363f714271a86419c5d22727e850b3b05dd0e",
+        "train-00001-of-00002.parquet": "cc2ecfdcfc5fb7befe4b5841aa4513a53545aba9299caf70d35ee4bb29327832"
+      },
+      "input_counts": {
+        "mirror_hash_differs_from_commit_url": 21727,
+        "missing_commit_project_or_cve": 5452,
+        "outside_single_c_file": 7478,
+        "renamed_or_identical_function": 445,
+        "rows": 671797,
+        "two_sided_rows": 34657,
+        "unsupported_function": 5469
+      }
+    },
+    "primevul": {
+      "candidate_groups": 1007,
+      "sha256": "1b2853c09ac10b5b60d8e995cbf4461b65414dcf90e0cc5086b788caeae1aaaa"
+    }
+  },
+  "splits": {
+    "calibration": {
+      "commits": 17,
+      "cve_groups": 17,
+      "cwe_support": {
+        "CWE-119": 3,
+        "CWE-120": 1,
+        "CWE-125": 2,
+        "CWE-190": 3,
+        "CWE-20": 1,
+        "CWE-22": 1,
+        "CWE-330": 2,
+        "CWE-362": 1,
+        "CWE-401": 1,
+        "CWE-415": 1,
+        "CWE-667": 1,
+        "CWE-703": 1,
+        "CWE-787": 4,
+        "CWE-798": 1
+      },
+      "pairs": 23,
+      "projects": 10,
+      "source_support": {
+        "megavul": 15,
+        "primevul": 8
+      }
+    },
+    "train": {
+      "commits": 113,
+      "cve_groups": 111,
+      "cwe_support": {
+        "CWE-119": 11,
+        "CWE-120": 5,
+        "CWE-125": 22,
+        "CWE-129": 1,
+        "CWE-134": 2,
+        "CWE-189": 1,
+        "CWE-190": 3,
+        "CWE-20": 4,
+        "CWE-200": 2,
+        "CWE-212": 2,
+        "CWE-22": 1,
+        "CWE-254": 1,
+        "CWE-264": 4,
+        "CWE-295": 1,
+        "CWE-310": 2,
+        "CWE-346": 1,
+        "CWE-347": 5,
+        "CWE-354": 4,
+        "CWE-369": 1,
+        "CWE-399": 4,
+        "CWE-400": 2,
+        "CWE-401": 1,
+        "CWE-415": 4,
+        "CWE-416": 5,
+        "CWE-476": 8,
+        "CWE-532": 1,
+        "CWE-601": 1,
+        "CWE-611": 10,
+        "CWE-674": 5,
+        "CWE-703": 2,
+        "CWE-707": 1,
+        "CWE-754": 1,
+        "CWE-755": 3,
+        "CWE-763": 1,
+        "CWE-770": 1,
+        "CWE-78": 1,
+        "CWE-787": 19,
+        "CWE-835": 2,
+        "CWE-863": 4,
+        "CWE-909": 1,
+        "CWE-94": 1
+      },
+      "pairs": 161,
+      "projects": 71,
+      "source_support": {
+        "megavul": 97,
+        "primevul": 64
+      }
+    },
+    "validation": {
+      "commits": 17,
+      "cve_groups": 16,
+      "cwe_support": {
+        "CWE-119": 4,
+        "CWE-120": 7,
+        "CWE-190": 2,
+        "CWE-369": 1,
+        "CWE-415": 1,
+        "CWE-476": 1,
+        "CWE-617": 2,
+        "CWE-703": 1,
+        "CWE-77": 1,
+        "CWE-787": 1
+      },
+      "pairs": 21,
+      "projects": 14,
+      "source_support": {
+        "megavul": 16,
+        "primevul": 5
+      }
+    }
+  }
+}

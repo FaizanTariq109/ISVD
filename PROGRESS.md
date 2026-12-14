@@ -1,5 +1,11 @@
 # Progress
 
+## FYP 1 research V4
+
+- Verified Kaggle phone verification and trained both length-matched UniXcoder epochs on a free Tesla T4. Recovered 502 optimizer updates and the selected validation F1 0.1068 and FPR 0.2454 from the saved logs. The archive export failed after training. Implemented and submitted a corrected export. Kaggle reports the retry queued with 0 B of output. [V4 research](MODEL_RESEARCH_V4_REPORT.md)
+- Completed grouped length, formatting, name, comment, storage, API and project-identity controls. Measured shortcut leakage in source-preserved Juliet and GGNN consistency on a separate 96-function development sample. Locally acquired and verified both MegaVul shards and audited their candidate pairs against the V3 development envelope. [V4 evidence](reports/research-v4/)
+- The real pair expansion retained 161 training, 23 calibration and 21 validation pairs across 71, 10 and 14 projects respectively. The frozen original and dependency-aware GGNNs ranked 10 and seven of 20 fully covered pairs correctly. Colab resumed free T4 access and started separate V4 synthetic and real pair comparisons at `a8f837d`. [Development pair audit](reports/research-v4/real-pairs-audit.json)
+
 ## FYP 1 research V3
 
 - Started from verified `40677ab` with the loopback hybrid and frozen GGNN healthy. The user confirmed that FYP 2 is several months away. Model research and durable experiment evidence take priority over release activities.

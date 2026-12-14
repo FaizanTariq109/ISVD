@@ -1,0 +1,22 @@
+{
+  "source_revision": "a8f837d2b957acda2ffad5baa9c7076329b8f21a",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "precision": "torch.float16",
+  "synthetic_manifest_sha256": "88c247121513e763870c753b9ee92c81558d6d15af5cae12f44860d4b094160f",
+  "real_development_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8",
+  "synthetic_protocol": "juliet-1.3-c-source-preserved-v4",
+  "view": "body_without_comments",
+  "synthetic_parameters": {"encoder": "unixcoder", "seed": 2026, "train_pairs": 4096, "validation_pairs": 1106, "context": 256, "max_windows": 6, "batch_pairs": 4, "accumulation": 4, "real_evaluation_clone_exclusions": 0},
+  "binary": {
+    "updates": 256,
+    "elapsed_seconds": 217.9,
+    "peak_allocated_mib": 1016,
+    "threshold": 0.5,
+    "validation": {"accuracy": 0.89376130198915, "average_precision": 0.9741494640787439, "confusion_matrix": {"fn": 179, "fp": 56, "tn": 1050, "tp": 927}, "count": 2212, "f1": 0.88750598372427, "fnr": 0.16184448462929477, "fpr": 0.05063291139240506, "negative": 1106, "positive": 1106, "precision": 0.943031536113937, "recall": 0.8381555153707052, "roc_auc": 0.9724211027144394},
+    "paired_validation": {"both_correct": 875, "correct_order": 1082, "median_margin": 0.9813820968847722, "pairs": 1106, "tied": 0,
+      "per_cwe": {"121": [234, 234, 234], "122": [242, 228, 145], "124": [21, 21, 21], "126": [59, 59, 52], "127": [65, 65, 65], "190": [144, 142, 128], "191": [51, 51, 48], "369": [43, 41, 39], "401": [50, 48, 0], "457": [158, 156, 122], "476": [39, 37, 21]}},
+    "archive": {"name": "isvd-v4-juliet-body-binary.tar.gz", "sha256": "0f364ec38349dc059584270232d87eeb9c6fe48d8d40b634071af89cbb8d5826", "bytes": 9894372, "storage": "private Colab runtime only, no verified workstation copy"}
+  },
+  "per_cwe_columns": ["pairs", "ordered", "both_correct"]
+}

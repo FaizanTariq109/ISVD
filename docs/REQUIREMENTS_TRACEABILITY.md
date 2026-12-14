@@ -1,5 +1,7 @@
 # Requirements traceability
 
+V4 added source shortcut and paired robustness audits outside the live workflow. Its selected model reached development validation F1 0.1068 and FPR 0.2454. The independent NFR-05 target remains open, with the Big-Vul reservation still sealed. The existing live detector, history schema and remediation flow retain their prior verification. [V4 evidence](../MODEL_RESEARCH_V4_REPORT.md)
+
 The V2 research workflow adds pinned CUDA training and a local sealed evaluation. FR-06 labels the live value as the uncalibrated GGNN score. FR-07 and FR-08 add evidence-specific remediation checks while preserving asynchronous guidance. The new development validation metrics and the reserved Big-Vul population do not satisfy NFR-05. [V2 research evidence](../MODEL_RESEARCH_V2_REPORT.md)
 
 The hybrid extension preserves the SRS app workflows and adds native evidence, partial detections, analyzer disagreement and an optional model-only mode. FR-04 uses Joern AST and CFG for the frozen GGNN and exports bounded auxiliary dependency edges. FR-05 keeps the original score and adds a separate review decision. FR-06 through FR-08 expose detector evidence and constrain guidance to actual source lines. FR-09 through FR-12 were retested with migration, optional detectors and independent guidance. NFR-05 remains unmet. The five-person workflow and Product Owner sign-off remain pending. The hybrid design change requires academic review. [Hybrid evidence and verification](../HYBRID_DETECTION_REPORT.md)
