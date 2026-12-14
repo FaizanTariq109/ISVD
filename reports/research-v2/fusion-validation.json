@@ -1,0 +1,640 @@
+{
+  "calibration_projects": 36,
+  "grouped_validation_projects": 30,
+  "index_sha256": "4119183e06e43a1989d40a392e0596f87dcba3d0053bb863681d6bb4a6ae6ddb",
+  "matched": 1003,
+  "partition": "development_only",
+  "results": {
+    "dependency_ggnn": {
+      "calibration": {
+        "accuracy": 0.9466292134831461,
+        "average_precision": 0.09091541439571847,
+        "confusion_matrix": {
+          "fn": 14,
+          "fp": 24,
+          "tn": 670,
+          "tp": 4
+        },
+        "count": 712,
+        "f1": 0.17391304347826086,
+        "fnr": 0.7777777777777778,
+        "fpr": 0.0345821325648415,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.14285714285714285,
+        "recall": 0.2222222222222222,
+        "roc_auc": 0.7774975984630164
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.0,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.0,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.9381443298969072,
+        "average_precision": 0.07470936540753381,
+        "confusion_matrix": {
+          "fn": 13,
+          "fp": 5,
+          "tn": 273,
+          "tp": 0
+        },
+        "count": 291,
+        "f1": 0.0,
+        "fnr": 1.0,
+        "fpr": 0.017985611510791366,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.0,
+        "recall": 0.0,
+        "roc_auc": 0.585639180962922
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.0
+        ],
+        "fpr": [
+          0.003173608001194208,
+          0.041968412942989204
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.53
+    },
+    "frozen_ggnn": {
+      "calibration": {
+        "accuracy": 0.9620786516853933,
+        "average_precision": 0.0956252141436979,
+        "confusion_matrix": {
+          "fn": 15,
+          "fp": 12,
+          "tn": 682,
+          "tp": 3
+        },
+        "count": 712,
+        "f1": 0.18181818181818182,
+        "fnr": 0.8333333333333334,
+        "fpr": 0.01729106628242075,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.2,
+        "recall": 0.16666666666666666,
+        "roc_auc": 0.7548430995837336
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 1.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.9209621993127147,
+        "average_precision": 0.1461652234221473,
+        "confusion_matrix": {
+          "fn": 11,
+          "fp": 12,
+          "tn": 266,
+          "tp": 2
+        },
+        "count": 291,
+        "f1": 0.14814814814814814,
+        "fnr": 0.8461538461538461,
+        "fpr": 0.04316546762589928,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.14285714285714285,
+        "recall": 0.15384615384615385,
+        "roc_auc": 0.6603486441615938
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.3
+        ],
+        "fpr": [
+          0.02386827913057689,
+          0.07640224358974358
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.6
+    },
+    "transformer": {
+      "calibration": {
+        "accuracy": 0.9620786516853933,
+        "average_precision": 0.1743221306360385,
+        "confusion_matrix": {
+          "fn": 14,
+          "fp": 13,
+          "tn": 681,
+          "tp": 4
+        },
+        "count": 712,
+        "f1": 0.22857142857142856,
+        "fnr": 0.7777777777777778,
+        "fpr": 0.018731988472622477,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.23529411764705882,
+        "recall": 0.2222222222222222,
+        "roc_auc": 0.8082372718539866
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.0,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.0,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 1.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.9415807560137457,
+        "average_precision": 0.09067367803072694,
+        "confusion_matrix": {
+          "fn": 12,
+          "fp": 5,
+          "tn": 273,
+          "tp": 1
+        },
+        "count": 291,
+        "f1": 0.10526315789473684,
+        "fnr": 0.9230769230769231,
+        "fpr": 0.017985611510791366,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.16666666666666666,
+        "recall": 0.07692307692307693,
+        "roc_auc": 0.656059767570559
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.3333333333333333
+        ],
+        "fpr": [
+          0.003580240094270143,
+          0.04592934856061629
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.45
+    },
+    "transformer_dependency": {
+      "calibration": {
+        "accuracy": 0.9129213483146067,
+        "average_precision": 0.18042165837566118,
+        "confusion_matrix": {
+          "fn": 8,
+          "fp": 54,
+          "tn": 640,
+          "tp": 10
+        },
+        "count": 712,
+        "f1": 0.24390243902439024,
+        "fnr": 0.4444444444444444,
+        "fpr": 0.07780979827089338,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.15625,
+        "recall": 0.5555555555555556,
+        "roc_auc": 0.8140409862311879
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 1.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.8556701030927835,
+        "average_precision": 0.08883693079244297,
+        "confusion_matrix": {
+          "fn": 11,
+          "fp": 31,
+          "tn": 247,
+          "tp": 2
+        },
+        "count": 291,
+        "f1": 0.08695652173913043,
+        "fnr": 0.8461538461538461,
+        "fpr": 0.11151079136690648,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.06060606060606061,
+        "recall": 0.15384615384615385,
+        "roc_auc": 0.6502490315439956
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.1951458632233381
+        ],
+        "fpr": [
+          0.07142109982068141,
+          0.1836114914983453
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.7
+    },
+    "transformer_graph": {
+      "calibration": {
+        "accuracy": 0.9634831460674157,
+        "average_precision": 0.1487306050251873,
+        "confusion_matrix": {
+          "fn": 12,
+          "fp": 14,
+          "tn": 680,
+          "tp": 6
+        },
+        "count": 712,
+        "f1": 0.3157894736842105,
+        "fnr": 0.6666666666666666,
+        "fpr": 0.020172910662824207,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.3,
+        "recall": 0.3333333333333333,
+        "roc_auc": 0.8261287223823247
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 1.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.9278350515463918,
+        "average_precision": 0.18514607462872518,
+        "confusion_matrix": {
+          "fn": 11,
+          "fp": 10,
+          "tn": 268,
+          "tp": 2
+        },
+        "count": 291,
+        "f1": 0.16,
+        "fnr": 0.8461538461538461,
+        "fpr": 0.03597122302158273,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.16666666666666666,
+        "recall": 0.15384615384615385,
+        "roc_auc": 0.6826231322634201
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.32
+        ],
+        "fpr": [
+          0.012780530690537084,
+          0.07693370165745855
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.8
+    },
+    "transformer_graph_static": {
+      "calibration": {
+        "accuracy": 0.9634831460674157,
+        "average_precision": 0.14873695404961335,
+        "confusion_matrix": {
+          "fn": 12,
+          "fp": 14,
+          "tn": 680,
+          "tp": 6
+        },
+        "count": 712,
+        "f1": 0.3157894736842105,
+        "fnr": 0.6666666666666666,
+        "fpr": 0.020172910662824207,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.3,
+        "recall": 0.3333333333333333,
+        "roc_auc": 0.8262888248479027
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.25,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 1.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.9278350515463918,
+        "average_precision": 0.181584607761115,
+        "confusion_matrix": {
+          "fn": 11,
+          "fp": 10,
+          "tn": 268,
+          "tp": 2
+        },
+        "count": 291,
+        "f1": 0.16,
+        "fnr": 0.8461538461538461,
+        "fpr": 0.03597122302158273,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.16666666666666666,
+        "recall": 0.15384615384615385,
+        "roc_auc": 0.6164914222468179
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.32
+        ],
+        "fpr": [
+          0.012780530690537084,
+          0.07693370165745855
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.8
+    },
+    "transformer_or_static": {
+      "calibration": {
+        "accuracy": 0.9606741573033708,
+        "average_precision": 0.14225951199275635,
+        "confusion_matrix": {
+          "fn": 14,
+          "fp": 14,
+          "tn": 680,
+          "tp": 4
+        },
+        "count": 712,
+        "f1": 0.2222222222222222,
+        "fnr": 0.7777777777777778,
+        "fpr": 0.020172910662824207,
+        "negative": 694,
+        "positive": 18,
+        "precision": 0.2222222222222222,
+        "recall": 0.2222222222222222,
+        "roc_auc": 0.8070365033621517
+      },
+      "cwe_positive_recall": {
+        "CWE-119": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-200": {
+          "recall": 0.5,
+          "support": 4
+        },
+        "CWE-287": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-400": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-415": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-426": {
+          "recall": 0.0,
+          "support": 1
+        },
+        "CWE-552": {
+          "recall": 0.5,
+          "support": 4
+        },
+        "CWE-703": {
+          "recall": 1.0,
+          "support": 1
+        },
+        "CWE-787": {
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "grouped_validation": {
+        "accuracy": 0.9072164948453608,
+        "average_precision": 0.10525505330610979,
+        "confusion_matrix": {
+          "fn": 10,
+          "fp": 17,
+          "tn": 261,
+          "tp": 3
+        },
+        "count": 291,
+        "f1": 0.18181818181818182,
+        "fnr": 0.7692307692307693,
+        "fpr": 0.06115107913669065,
+        "negative": 278,
+        "positive": 13,
+        "precision": 0.15,
+        "recall": 0.23076923076923078,
+        "roc_auc": 0.7061427780852242
+      },
+      "project_bootstrap_95pct": {
+        "f1": [
+          0.0,
+          0.3157894736842105
+        ],
+        "fpr": [
+          0.010839863813800593,
+          0.1443981200727713
+        ],
+        "replicates_with_both_classes": 1000
+      },
+      "threshold": 0.45
+    }
+  },
+  "transformer": "scale-codebert-256-chunks/epoch-001"
+}

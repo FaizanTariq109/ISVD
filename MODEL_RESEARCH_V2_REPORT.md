@@ -22,6 +22,8 @@ The 256-position chunked UniXcoder run covered 301,807 of 342,789 validation tok
 
 All five rows used the same 2,048 training and 1,024 validation functions and the same seed. Tokenizer-dependent coverage is measured within each encoder. Extending UniXcoder's prefix at the same epoch increased coverage and recall. Chunking preserved more positive-class input and increased recall again, while the selected operating point introduced more false alerts. CodeBERT's highest measured F1 on this partition came from detecting six positives. The F1 difference between CodeBERT and the two-epoch UniXcoder run is small and the error profiles differ. [GPU validation metrics and checksums](reports/research-v2/gpu-validation.json)
 
+The full-development UniXcoder run used six 512-position chunks at most, all 4,015 training functions and all 4,934 validation functions with 194 positives. It completed 502 finite updates in 507.5 seconds on the T4 and peaked at 1,206.0 MiB allocated. At the validation-selected threshold of 0.34, epoch 2 reached **F1 0.1899**, FPR 0.1662, precision 0.1156, recall 0.5309, FNR 0.4691, accuracy 0.8218, ROC-AUC 0.7574 and average precision 0.1010. It caught 103 positives, missed 91 and flagged 788 negatives. Positive validation token coverage reached 87.2%. Additional tokens and training data did not bring the validation operating point close to the target. [Full-development run and checksums](reports/research-v2/gpu-full-development.json)
+
 ## Corpus provenance
 
 The pinned public DiverseVul and Big-Vul mirrors are checked against their public artifact digests. The primary DiverseVul research release is the development corpus. Big-Vul is reserved independently with annotated C rows and project, commit and clone exclusions. NIST Juliet 1.3 is audited as a separate synthetic archive. Its public-domain and CC0 terms do not change the upstream licenses on the real-world corpora. The real-world mirrors do not provide blanket redistribution clearance for each upstream excerpt. The workflow fetches public data directly for private computational research and keeps raw source outside Git and out of published reports. [DiverseVul publisher](https://github.com/wagner-group/diversevul) · [Big-Vul publisher](https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset) · [NIST Juliet 1.3](https://samate.nist.gov/SARD/test-suites/112)
@@ -46,8 +48,26 @@ The context smoke used zlib 1.3.1 at `51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf`.
 
 The matched graph results on DiverseVul were F1 0.1548 at FPR 0.1152 for the frozen GGNN, 0.1474 at FPR 0.1492 for the dependency-aware GGNN, 0.0870 at FPR 0.0134 for the static union and 0.1667 at FPR 0.1265 for the hybrid. The GPU run covers the 1,024 requested rows. Direct ranking comparisons with the graph models require evaluation on their common support.
 
+## Matched score fusion
+
+Reloading the saved CodeBERT adapter on the T4 reproduced the 1,024-row confusion matrix and average precision exactly. The score comparison kept 1,003 rows with both graph scores and the required static outputs. Each candidate used the same project split, with 712 functions in 36 calibration projects and 291 in 30 validation projects. Logistic score fusion standardized each feature on the calibration side and fitted weights and thresholds there. The CodeBERT checkpoint had previously been selected using the broader development validation set. The grouped study measures the additional components under shared support and remains development evidence.
+
+| Configuration | F1 | FPR | Recall | Project bootstrap 95% F1 interval |
+| --- | ---: | ---: | ---: | ---: |
+| CodeBERT | 0.1053 | 0.0180 | 0.0769 | 0.0000–0.3333 |
+| Frozen GGNN | 0.1481 | 0.0432 | 0.1538 | 0.0000–0.3000 |
+| Dependency-aware GGNN | 0.0000 | 0.0180 | 0.0000 | 0.0000–0.0000 |
+| CodeBERT and frozen GGNN | 0.1600 | 0.0360 | 0.1538 | 0.0000–0.3200 |
+| CodeBERT and dependency-aware GGNN | 0.0870 | 0.1115 | 0.1538 | 0.0000–0.1951 |
+| CodeBERT, frozen GGNN and static features | 0.1600 | 0.0360 | 0.1538 | 0.0000–0.3200 |
+| CodeBERT or static evidence | 0.1818 | 0.0612 | 0.2308 | 0.0000–0.3158 |
+
+The earlier motif experiment altered normalization as well as feature composition. This controlled score-level comparison uses the same rows, preprocessing and fusion fit. The dependency-aware variant added false positives with the same recall as the frozen-score combination. Adding the static feature to frozen-score fusion gave the same operating point with weaker ROC-AUC. The simple static evidence union recovered three of 13 positives and raised false positives. The intervals are wide on this sample and the validation results support keeping the stable model. The report includes annotated category support, recall, full confusion matrices and ranking metrics. [Fusion validation evidence](reports/research-v2/fusion-validation.json)
+
 The native replay on an isolated SQLite history published a `CWE-369` review finding in 2.953 seconds, then returned guidance that matched the clipboard. The guarded fixture finished in 3.984 seconds with no findings. Edge also rejected both unsupported inputs. The live primary history remains intact. [Verification](reports/TESTING.md)
 
 ## Acceptance
 
-The independent gate remains F1 ≥ 0.70 and FPR ≤ 0.25. A candidate selected on validation must face a fresh reserved test cohort with enough positives before promotion. The GGNN, dependency-aware GGNN and static engine are retained for comparison. The previous graph fusion changed both scaling and feature composition. A fair future comparison needs the same encoder, same input windows, same data and optimizer, and matched normalization and fit on validation. The usability study, Product Owner sign-off and academic approval remain pending.
+The independent gate remains F1 ≥ 0.70 and FPR ≤ 0.25. The weak validation operating points did not justify opening the reserved Big-Vul cohort or replacing the active GGNN. The previous independent results remain the applicable release evidence. The usability study, Product Owner sign-off and academic approval remain pending.
+
+The Colab runtime wrote and hashed `isvd-v2-full-development-checkpoint.tar.gz` and `isvd-v2-validation-checkpoints.tar.gz`. It retained the epoch directories and optimizer state, and reloaded the CodeBERT adapter successfully. The Codex browser did not expose a completed local download after attempts through the Files menu and Colab's download function. A workstation copy of the GPU weights is unverified. The private session and deterministic launch files provide a recovery path. [Private Colab notebook](https://colab.research.google.com/drive/1E2YHBdFp5dlhVmf-kkvQYv_-YibSIOVm) · [Training and recovery instructions](GPU_TRAINING_GUIDE.md)
