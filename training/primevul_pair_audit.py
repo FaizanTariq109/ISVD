@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -14,6 +15,15 @@ from training.research_v2_data import cwe_ids, project_key, raw_rows
 from training.research_v3_data import PROTOCOL
 
 PUBLIC_SHA256 = "1b2853c09ac10b5b60d8e995cbf4461b65414dcf90e0cc5086b788caeae1aaaa"
+
+
+@dataclass(frozen=True)
+class Candidate:
+    offset: int
+    code: str
+    cwes: tuple
+    cve: str
+    origin: str = "primevul"
 
 
 def text_key(text):
@@ -42,11 +52,11 @@ def anchor_map(directory, index):
     return members
 
 
-def candidate_pairs(path):
+def candidate_records(path):
     summary = Counter()
     groups = defaultdict(lambda: {0: {}, 1: {}})
     with path.open(encoding="utf-8") as reader:
-        for line in reader:
+        for offset, line in enumerate(reader):
             row = json.loads(line)
             summary["raw_rows"] += 1
             name = str(row.get("file_name") or "").replace("\\", "/")
@@ -70,7 +80,7 @@ def candidate_pairs(path):
             choices = groups[group_key][label]
             if fingerprint in choices:
                 summary["duplicate_same_label_candidate"] += 1
-            choices.setdefault(fingerprint, cwe_ids(row.get("cwe")))
+            choices.setdefault(fingerprint, Candidate(offset, source.text, cwe_ids(row.get("cwe")), str(row.get("cve", ""))))
     pairs = []
     for group, pair in groups.items():
         if not pair[0] or not pair[1]:
@@ -83,8 +93,13 @@ def candidate_pairs(path):
         if before == after:
             summary["identical_cross_label"] += 1
             continue
-        pairs.append((group[:2], before, after, pair[1][before]))
+        pairs.append((group[:2], before, after, pair[1][before], pair[0][after]))
     return pairs, summary
+
+
+def candidate_pairs(path):
+    rows, counts = candidate_records(path)
+    return [(group, before, after, positive.cwes) for group, before, after, positive, _ in rows], counts
 
 
 def audit(directory, source, index, output, report):

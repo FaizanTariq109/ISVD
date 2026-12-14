@@ -1,0 +1,29 @@
+{
+  "provider": "Kaggle private notebook version 2",
+  "run_id": 382877831,
+  "source_revision": "2b07ecf235555a611a92bd6b0e801043be09b081",
+  "training_index_sha256": "01bb44f6470cc7499310b98b3b0ddcb388610e8d7bae88e5db96ca86956f0865",
+  "hardware": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "precision": "torch.float16",
+  "gpu_updates": 502,
+  "provider_wall_time_seconds": 579.8,
+  "selected_epoch": 2,
+  "status": "Both epochs completed. Kaggle failed in the following export cell with ModuleNotFoundError before saving checkpoint output.",
+  "parameters": {"encoder": "unixcoder", "adapter_rank": 8, "layers": "qv", "objective": "weighted", "sampling": "natural", "context": 256, "max_windows": 6, "batch_size": 8, "accumulation": 2, "seed": 2026},
+  "train": {"functions": 4015, "positives": 803, "positive_tokens": 630511, "positive_tokens_covered": 472464, "negative_tokens": 2366411, "negative_tokens_covered": 1866559, "incomplete_positive_functions": 109, "incomplete_negative_functions": 398},
+  "epochs": [
+    {
+      "epoch": 1, "updates": 251, "threshold": 0.05257001186095866,
+      "validation": {"count": 2280, "positive": 128, "negative": 2152, "accuracy": 0.7925438596491228, "precision": 0.061068702290076333, "recall": 0.1875, "f1": 0.09213051823416507, "fpr": 0.17146840148698886, "fnr": 0.8125, "roc_auc": 0.5862787523234201, "average_precision": 0.06865914680360422, "confusion_matrix": {"tn": 1783, "fp": 369, "fn": 104, "tp": 24}},
+      "calibration": {"f1": 0.12264150943396226, "fpr": 0.051590380139643136, "slope": 0.7304708291496075, "intercept": -3.0736302982443737},
+      "validation_calibration": {"raw_brier": 0.19101334629084132, "brier": 0.053370197722719295, "raw_log_loss": 0.5663353675341117, "log_loss": 0.22087681537647494}
+    },
+    {
+      "epoch": 2, "updates": 251, "threshold": 0.03709664534223012,
+      "validation": {"count": 2280, "positive": 128, "negative": 2152, "accuracy": 0.7285087719298246, "precision": 0.06548672566371681, "recall": 0.2890625, "f1": 0.10678210678210678, "fpr": 0.24535315985130113, "fnr": 0.7109375, "roc_auc": 0.5858884903578067, "average_precision": 0.06753876676015896, "confusion_matrix": {"tn": 1624, "fp": 528, "fn": 91, "tp": 37}},
+      "calibration": {"f1": 0.09180327868852459, "fpr": 0.08727695888285493, "slope": 0.3538940677163768, "intercept": -3.3135800037159466},
+      "validation_calibration": {"raw_brier": 0.1988431174400113, "brier": 0.053470292373601465, "raw_log_loss": 0.5805783553394295, "log_loss": 0.2226971196107162}
+    }
+  ]
+}

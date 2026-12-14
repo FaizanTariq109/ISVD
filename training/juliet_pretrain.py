@@ -1,4 +1,4 @@
-"""Fine-tune a research adapter on reviewed synthetic pair labels using CUDA."""
+"""Fine-tune a research adapter on audited pair labels using CUDA."""
 
 import argparse
 from collections import Counter
@@ -13,6 +13,7 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
+from isvd.source import _COMMENTS_AND_LITERALS, function_nodes, parse
 from training.acquire_v2 import digest
 from training.checkpoint_store import mirror, seal
 from training.data import ROOT, write_json
@@ -20,16 +21,29 @@ from training.gpu_finetune_v2 import MODELS, collate, encode_fold, measures, poo
 from training.juliet_pairs import load_split
 from training.research_v2_data import normalized_hash, raw_rows
 from training.research_v3_data import CloneIndex, PROTOCOL
+from training.research_v3_objectives import calculate, fit_calibration, operating_point
+from training.research_v4_pairs import load_review_splits
 
 
-def paired_loss(logits, mode, categories=None, labels=None):
+def contrastive_loss(hidden, labels):
+    normalized = F.normalize(hidden.float(), dim=1)
+    similarity = normalized @ normalized.T / .15
+    diagonal = torch.eye(len(labels), dtype=torch.bool, device=labels.device)
+    same = (labels[:, None] == labels[None, :]) & ~diagonal
+    log_probs = similarity - torch.logsumexp(similarity.masked_fill(diagonal, -torch.inf), dim=1, keepdim=True)
+    return -(log_probs * same).sum() / same.sum().clamp(min=1)
+
+
+def paired_loss(logits, mode, categories=None, labels=None, hidden=None):
     labels_binary = torch.arange(len(logits), device=logits.device) % 2 == 0
     loss = F.cross_entropy(logits, labels_binary.long())
-    if mode != "binary":
+    if mode in ("pairwise", "pairwise-cwe"):
         margin = logits[:, 1] - logits[:, 0]
         loss = loss + .3 * F.softplus(margin[1::2] - margin[::2]).mean()
     if mode == "pairwise-cwe":
-        loss = loss + .2 * F.cross_entropy(categories, labels)
+        loss = loss + .2 * F.cross_entropy(categories, labels, reduction="sum") / (labels != -100).sum().clamp(min=1)
+    if mode == "contrastive":
+        loss = loss + .1 * contrastive_loss(hidden, labels_binary)
     return loss
 
 
@@ -39,7 +53,8 @@ def paired_metrics(scores, categories, threshold=.5):
     order = scores[::2] > scores[1::2]
     both = flagged_before & ~flagged_after
     counts = {"pairs": len(order), "correct_order": int(order.sum()), "both_correct": int(both.sum()),
-              "tied": int((scores[::2] == scores[1::2]).sum())}
+              "tied": int((scores[::2] == scores[1::2]).sum()),
+              "median_margin": float(np.median(scores[::2] - scores[1::2]))}
     cwes = Counter(categories)
     return {**counts, "ordered_fraction": float(order.mean()), "both_correct_fraction": float(both.mean()),
             "per_cwe": {str(cwe): {"support": size, "ordered": int(order[np.asarray(categories) == cwe].sum()),
@@ -47,7 +62,14 @@ def paired_metrics(scores, categories, threshold=.5):
 
 
 def pairs_to_examples(rows, tokenizer, args):
-    labelled = [(value, label) for row in rows for value, label in ((row.before, 1), (row.comparison, 0))]
+    def view(text):
+        if args.view == "function":
+            return text
+        fn, = function_nodes(parse(text).root_node)
+        body = fn.child_by_field_name("body").text.decode()
+        return _COMMENTS_AND_LITERALS.sub(lambda m: " " if m[0].startswith(("//", "/*")) else m[0], body)
+
+    labelled = [(view(value), label) for row in rows for value, label in ((row.before, 1), (row.comparison, 0))]
     encoded, coverage = encode_fold(labelled, tokenizer, args)
     return [(encoded[2 * i], encoded[2 * i + 1], row.cwe) for i, row in enumerate(rows)], coverage
 
@@ -73,15 +95,16 @@ def exclude_real_evaluation(train, directory, index):
 def forward(model, auxiliary, batch, lookup, mode, dtype):
     ids, mask, parts, _, cwes = batch
     with torch.autocast("cuda", dtype=dtype):
-        output = model(input_ids=ids.cuda(), attention_mask=mask.cuda(), output_hidden_states=auxiliary is not None)
+        hidden_needed = auxiliary is not None or (mode == "contrastive" and model.training)
+        output = model(input_ids=ids.cuda(), attention_mask=mask.cuda(), output_hidden_states=hidden_needed)
         logits = pool_logits(output.logits, parts)
+        hidden = pool_logits(output.hidden_states[-1][:, 0], parts) if hidden_needed else None
         targets = None
         categories = None
         if auxiliary is not None:
-            hidden = pool_logits(output.hidden_states[-1][:, 0], parts)[::2]
-            categories = auxiliary(hidden).float()
+            categories = auxiliary(hidden[::2]).float()
             targets = torch.tensor([lookup.get(cwe, -100) for cwe in cwes], device="cuda")
-        loss = paired_loss(logits, mode, categories, targets) if model.training else None
+        loss = paired_loss(logits, mode, categories, targets, hidden) if model.training else None
     return logits, categories, loss
 
 
@@ -93,7 +116,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--checkpoint-store", type=Path)
     parser.add_argument("--encoder", choices=tuple(MODELS), default="unixcoder")
-    parser.add_argument("--mode", choices=("binary", "pairwise", "pairwise-cwe"), default="pairwise-cwe")
+    parser.add_argument("--mode", choices=("binary", "pairwise", "pairwise-cwe", "contrastive"), default="pairwise-cwe")
+    parser.add_argument("--view", choices=("function", "body_without_comments"), default="function")
+    parser.add_argument("--primevul-source", type=Path)
+    parser.add_argument("--megavul-source", type=Path)
+    parser.add_argument("--pair-audit", type=Path)
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--train-pair-limit", type=int, default=0)
     parser.add_argument("--batch-pairs", type=int, default=4)
@@ -103,28 +130,41 @@ def main():
     parser.add_argument("--max-windows", type=int, default=6)
     args = parser.parse_args()
     if not torch.cuda.is_available():
-        parser.error("A free CUDA runtime is required for the synthetic experiment.")
+        parser.error("A CUDA runtime is required for the paired experiment.")
     if min(args.epochs, args.batch_pairs, args.accumulation, args.max_windows) < 1 or args.train_pair_limit < 0:
         parser.error("Training geometry must be positive.")
     args.window_policy = "chunks"
     args.output.mkdir(parents=True, exist_ok=True)
     if any(args.output.glob("epoch-*")):
         parser.error("Use a fresh synthetic run directory.")
+    protocol = json.loads(args.manifest.read_bytes())["protocol"]
+    if args.primevul_source:
+        if args.real_development_index is None or args.pair_audit is None:
+            parser.error("The real pair manifest requires its aggregate audit and original development index.")
+        if digest(args.manifest) != json.loads(args.pair_audit.read_bytes()).get("manifest_sha256"):
+            parser.error("The real pair manifest does not match its audit.")
+        folds = load_review_splits(args.primevul_source, args.manifest, args.real_development_index, args.megavul_source)
+        train, calibration, validation = (folds[name] for name in ("train", "calibration", "validation"))
+    else:
+        train, validation = (load_split(args.directory, args.manifest, split) for split in ("train", "validation"))
+        calibration = None
     started = perf_counter()
     torch.manual_seed(args.seed)
     model, tokenizer = pretrained_encoder(args.encoder, "lora")
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.cuda()
-    train = load_split(args.directory, args.manifest, "train")
     unscreened = len(train)
-    if args.real_development_index:
+    if args.real_development_index and not args.primevul_source:
         train = exclude_real_evaluation(train, args.directory, args.real_development_index)
     real_exclusions = unscreened - len(train)
     if args.train_pair_limit:
         candidates = np.random.default_rng(args.seed).permutation(len(train))[:args.train_pair_limit]
         train = [train[i] for i in candidates]
-    validation = load_split(args.directory, args.manifest, "validation")
-    cwe_lookup = {value: idx for idx, value in enumerate(sorted({row.cwe for row in train}))}
+    if not train or not validation or (calibration is not None and not calibration):
+        parser.error("The grouped partitions require paired support.")
+    cwe_lookup = {value: idx for idx, value in enumerate(sorted({row.cwe for row in train if row.cwe}))}
+    if args.mode == "pairwise-cwe" and not cwe_lookup:
+        parser.error("The auxiliary head requires audited CWE categories.")
     auxiliary = nn.Linear(model.config.hidden_size, len(cwe_lookup)).cuda() if args.mode == "pairwise-cwe" else None
     params = [p for p in model.parameters() if p.requires_grad] + (list(auxiliary.parameters()) if auxiliary is not None else [])
     optimizer = torch.optim.AdamW(params, lr=2e-4)
@@ -138,13 +178,23 @@ def main():
                 [cwe for _, _, cwe in pairs])
 
     valid_loader = DataLoader(valid_rows, batch_size=args.batch_pairs, collate_fn=batch)
+    cal_loader = None
+    if calibration:
+        cal_rows, _ = pairs_to_examples(calibration, tokenizer, args)
+        cal_loader = DataLoader(cal_rows, batch_size=args.batch_pairs, collate_fn=batch)
     runs = []
     experiment = {"encoder": args.encoder, "mode": args.mode, "archive_manifest_sha256": digest(args.manifest),
-                  "synthetic_protocol": json.loads(args.manifest.read_bytes())["protocol"],
+                  "pair_protocol": protocol, "view": args.view,
                   "seed": args.seed, "train_pairs": len(train), "validation_pairs": len(validation),
                   "batch_pairs": args.batch_pairs, "accumulation": args.accumulation, "context": args.context,
-                  "max_windows": args.max_windows, "precision": str(dtype), "partition": "synthetic_only"}
-    if args.real_development_index:
+                  "max_windows": args.max_windows, "precision": str(dtype),
+                  "partition": "real_development_pairs" if args.primevul_source else "synthetic_only"}
+    if args.primevul_source:
+        experiment.update({"real_development_sha256": digest(args.real_development_index),
+                           "real_source_sha256": digest(args.primevul_source), "calibration_pairs": len(calibration)})
+    else:
+        experiment["synthetic_protocol"] = protocol
+    if args.real_development_index and not args.primevul_source:
         experiment.update({"screened_real_development_sha256": digest(args.real_development_index),
                            "real_evaluation_clone_exclusions": real_exclusions})
     print(json.dumps(experiment), flush=True)
@@ -186,8 +236,20 @@ def main():
                         hits += predicted == cwe_lookup.get(actual)
                         categories += 1
         scores = np.asarray(scores)
-        metrics = {"epoch": epoch, "updates": updates, "binary_validation": measures(np.tile([1, 0], len(validation)), scores, .5),
-                   "paired_validation": paired_metrics(scores, [row.cwe for row in validation]),
+        raw_pairs = paired_metrics(scores, [row.cwe for row in validation])
+        threshold = .5
+        if cal_loader is not None:
+            with torch.inference_mode():
+                cal_scores = np.concatenate([forward(model, auxiliary, values, cwe_lookup, args.mode, dtype)[0]
+                                             .softmax(-1)[:, 1].cpu().numpy() for values in cal_loader])
+            cal_labels = np.tile([1, 0], len(calibration))
+            scale = fit_calibration(cal_labels, cal_scores)
+            threshold = operating_point(cal_labels, calculate(cal_scores, scale))
+            scores = calculate(scores, scale)
+        metrics = {"epoch": epoch, "updates": updates, "threshold": threshold,
+                   "binary_validation": measures(np.tile([1, 0], len(validation)), scores, threshold),
+                   "paired_validation": paired_metrics(scores, [row.cwe for row in validation], threshold),
+                   "raw_pair_ordering": {key: raw_pairs[key] for key in ("correct_order", "tied", "median_margin")},
                    "auxiliary_cwe_accuracy": hits / categories if categories else None}
         runs.append(metrics)
         checkpoint = args.output / f"epoch-{epoch:03d}"

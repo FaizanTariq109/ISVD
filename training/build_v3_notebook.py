@@ -59,39 +59,46 @@ run('-m', 'training.gpu_finetune_v2', '--directory', DATA, '--index', INDEX,
     '--batch-size', 8, '--accumulation', 2, '--epochs', EPOCHS, *PROFILES[PROFILE], *store, *resume, *warm)
 '''
 
-SYNTHETIC = '''# Opt in to the corrected synthetic protocol, then rerun the real cell with its warm start if needed.
+SYNTHETIC = '''# Opt in to a grouped synthetic-only experiment.
 RUN_SYNTHETIC = False
-MODE = 'binary'  # Use 'pairwise-cwe' for the matched auxiliary-task comparison.
+MODE = 'binary'  # Alternatives: 'pairwise', 'contrastive', 'pairwise-cwe'.
+SYNTHETIC_VIEW = 'body_without_comments'  # Diagnostic ablation. 'function' retains the full source view.
+SYNTHETIC_PROTOCOL = 'juliet-1.3-c-source-preserved-v4'
 if RUN_SYNTHETIC:
     run('-m', 'training.acquire_v2', 'juliet', '--out', DATA)
-    synthetic = WORK / 'juliet-v2-pairs.json'
+    synthetic = WORK / 'juliet-source-pairs-v4.json'
     run('-m', 'training.juliet_pairs', '--directory', DATA, '--examples', synthetic,
-        '--report', WORK / 'juliet-v2-audit.json')
-    synthetic_dest = OUTPUT / f'juliet-v2-{MODE}'
+        '--protocol', SYNTHETIC_PROTOCOL,
+        '--report', WORK / 'juliet-source-audit-v4.json')
+    synthetic_dest = OUTPUT / f'juliet-{SYNTHETIC_VIEW}-{MODE}'
     synthetic_store = ['--checkpoint-store', str(Path(PRIVATE_STORE) / synthetic_dest.name)] if PRIVATE_STORE else []
     run('-m', 'training.juliet_pretrain', '--directory', DATA, '--manifest', synthetic,
-        '--real-development-index', REAL_INDEX, '--output', synthetic_dest, '--mode', MODE,
+        '--real-development-index', REAL_INDEX, '--output', synthetic_dest, '--mode', MODE, '--view', SYNTHETIC_VIEW,
         '--train-pair-limit', 4096, *synthetic_store)
 '''
 
 CHECKPOINT = '''# Keep the verified archive private. The Files pane can transfer it when supported.
 import tarfile
-from training.acquire_v2 import digest
 
 report = json.loads((DEST / 'training.json').read_text())
 checkpoint = DEST / report['best_checkpoint']
 run('-m', 'training.checkpoint_store', checkpoint)
-archive_path = WORK / f'{DEST.name}-{checkpoint.name}.tar.gz'
+export_root = Path('/kaggle/working') if Path('/kaggle/working').is_dir() else WORK
+archive_path = export_root / f'{DEST.name}-{checkpoint.name}.tar.gz'
 with tarfile.open(archive_path, 'w:gz') as archive:
     archive.add(DEST / 'training.json', 'training.json')
     archive.add(checkpoint, checkpoint.name)
-print(archive_path, 'SHA-256', digest(archive_path), report['epochs'])
+with archive_path.open('rb') as artifact:
+    archive_digest = hashlib.file_digest(artifact, 'sha256').hexdigest()
+archive_path.with_suffix('.sha256').write_text(archive_digest + '\\n')
+shutil.copyfile(DEST / 'training.json', export_root / f'{DEST.name}-training.json')
+print(archive_path, 'SHA-256', archive_digest, report['epochs'])
 '''
 
 
 def build():
     intro = "# ISVD V3 research on a private free GPU runtime\n\nUse project-disjoint development calibration and validation. Checkpoints and corpus bytes belong in private storage.\n"
-    bootstrap = BOOTSTRAP.replace("WORKSPACE", "'/kaggle/working/isvd-v3' if Path('/kaggle/working').is_dir() else '/content/isvd-v3'")
+    bootstrap = BOOTSTRAP.replace("WORKSPACE", "'/tmp/isvd-v3' if Path('/kaggle/working').is_dir() else '/content/isvd-v3'")
     bootstrap = bootstrap.replace("'research-v2-runs'", "'research-v3-runs'")
     return {"cells": [{"cell_type": "markdown", "metadata": {}, "source": intro.splitlines(keepends=True)},
                       code(bootstrap), code(SETUP), code(SELECT), code(CHECKPOINT), code(SYNTHETIC)],

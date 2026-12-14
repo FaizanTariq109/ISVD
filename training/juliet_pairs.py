@@ -19,6 +19,8 @@ from training.research_v3_data import CloneIndex
 SCOPE = {119, 120, 121, 122, 124, 125, 126, 127, 129, 190, 191, 369, 401, 415, 416, 457, 476, 787, 788}
 LEGACY_SYNTHETIC = "juliet-1.3-c-statement-pairs-v1"
 SYNTHETIC = "juliet-1.3-c-statement-pairs-v2"
+SOURCE_PRESERVED = "juliet-1.3-c-source-preserved-v4"
+PROTOCOLS = (SOURCE_PRESERVED, SYNTHETIC, LEGACY_SYNTHETIC)
 COMMENT = re.compile(r"(?i)\b(?:CWE\d+\w*|\w*(?:goodG2B|goodB2G|_bad|_good)\w*|good\d+|bad)\b")
 
 
@@ -58,6 +60,8 @@ def mask_labels(text):
 
 def function_text(node, protocol):
     code = node.text
+    if protocol == SOURCE_PRESERVED:
+        return code.decode()
     if protocol == SYNTHETIC:
         for child in reversed(node.named_children):
             if child.type == "storage_class_specifier" and child.text == b"static":
@@ -162,7 +166,7 @@ def load_split(directory, manifest, split):
     protocol = index.get("protocol")
     name, _, expected = json.loads(CONFIG.read_bytes())["juliet"]["files"][0]
     path = directory / "juliet" / name
-    if protocol not in (SYNTHETIC, LEGACY_SYNTHETIC) or index.get("archive_sha256") != expected or digest(path) != expected:
+    if protocol not in PROTOCOLS or index.get("archive_sha256") != expected or digest(path) != expected:
         raise ValueError("The Juliet split does not match the pinned archive.")
     members = index["splits"][split]
     if len(set(members)) != len(members):
@@ -179,11 +183,11 @@ def load_split(directory, manifest, split):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=ROOT / "data/research-v2")
-    parser.add_argument("--protocol", choices=(SYNTHETIC, LEGACY_SYNTHETIC), default=SYNTHETIC)
+    parser.add_argument("--protocol", choices=PROTOCOLS, default=SYNTHETIC)
     parser.add_argument("--examples", type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    suffix = "-v2" if args.protocol == SYNTHETIC else ""
+    suffix = {SOURCE_PRESERVED: "-source-v4", SYNTHETIC: "-v2", LEGACY_SYNTHETIC: ""}[args.protocol]
     manifest_root = args.directory / "manifests"
     audit(args.directory, args.examples or manifest_root / f"juliet-v3-pairs{suffix}.json",
           args.report or manifest_root / f"juliet-v3-pair-audit{suffix}.json", args.protocol)

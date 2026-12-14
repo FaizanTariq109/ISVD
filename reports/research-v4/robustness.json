@@ -1,0 +1,37 @@
+{
+  "development_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8",
+  "model_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705",
+  "original_functions": 96,
+  "original_positives": 48,
+  "partition": "stratified_v3_development_validation_robustness",
+  "threshold": 0.53,
+  "transformations": {
+    "comment_removal": {
+      "decisions_changed": 0,
+      "eligible": 44,
+      "fully_scored": 40,
+      "max_absolute_score_change": 0.0,
+      "median_absolute_score_change": 0.0,
+      "positive_support": 23,
+      "projects": 18
+    },
+    "indentation": {
+      "decisions_changed": 0,
+      "eligible": 96,
+      "fully_scored": 88,
+      "max_absolute_score_change": 0.0,
+      "median_absolute_score_change": 0.0,
+      "positive_support": 43,
+      "projects": 26
+    },
+    "parameter_rename": {
+      "decisions_changed": 0,
+      "eligible": 2,
+      "fully_scored": 2,
+      "max_absolute_score_change": 0.0,
+      "median_absolute_score_change": 0.0,
+      "positive_support": 1,
+      "projects": 2
+    }
+  }
+}
