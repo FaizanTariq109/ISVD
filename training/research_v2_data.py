@@ -63,10 +63,11 @@ def normalized_hash(code):
     return sha256("\x1f".join(signature(code)).encode()).hexdigest()
 
 
-def raw_rows(directory, corpus):
+def raw_rows(directory, corpus, *, columns=None):
     config = json.loads(CONFIG.read_text(encoding="utf-8"))[corpus]
-    columns = ("func", "commit_id", "project", "target", "cwe") if corpus == "diversevul" else (
-        "func_before", "func_after", "commit_id", "project", "vul", "CWE ID", "lang")
+    if columns is None:
+        columns = ("func", "commit_id", "project", "target", "cwe") if corpus == "diversevul" else (
+            "func_before", "func_after", "commit_id", "project", "vul", "CWE ID", "lang")
     for name, _, expected in config["files"]:
         path = directory / corpus / Path(name).name
         if file_digest(path) != expected:

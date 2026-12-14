@@ -1,5 +1,11 @@
 # Progress
 
+## FYP 1 research V3
+
+- Started from verified `40677ab` with the loopback hybrid and frozen GGNN healthy. The user confirmed that FYP 2 is several months away. Model research and durable experiment evidence take priority over release activities.
+- Reconnected to a new free Colab GPU runtime. The previous runtime had expired and the Files pane contained the fresh `sample_data` directory. Kaggle still requires account phone verification for GPU and Internet.
+- Recovered the reason for the 4,015-function V2 training split. It contained all 803 eligible positives and exactly four sampled negatives per positive. The V3 expansion admits additional negatives only from V2-certified training projects and filters cross-fold duplicates and overlapping commits. The exact grouped audit is running under `.tools/research-v3-exact-dataset.log`. The Big-Vul reservation is excluded from data access.
+
 ## 14 December 2026 GPU research cycle
 
 - Preserved accepted commit `659827c`. The stable rollback documentation and existing Loopback history are separate from new research.

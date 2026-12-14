@@ -15,11 +15,15 @@ import numpy as np
 import torch
 from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, roc_auc_score
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, WeightedRandomSampler
 
 from isvd.source import isolated_source, validate
+from training.checkpoint_store import MANIFEST, mirror, seal, verify
 from training.data import ROOT, write_json
 from training.research_v2_data import PROTOCOL, raw_rows
+from training.research_v3_data import PROTOCOL as V3_PROTOCOL
+from training.research_v3_objectives import (calculate, calibration_metrics, fit_calibration, objective,
+                                             operating_point, prevalence_scenarios)
 
 MODELS = {
     "unixcoder": ("microsoft/unixcoder-base-nine", "5f0dc256eb0904af496d427451da5d7f90261676",
@@ -61,14 +65,21 @@ def windows(tokens, *, context, prefix, suffix, mode, maximum):
     return Windows(tuple(parts), len(tokens), covered)
 
 
-def load_development(directory, path, train_limit, validation_limit, seed):
+def load_development(directory, path, train_limit, validation_limit, seed, *, train_cohort="train"):
     manifest = json.loads(path.read_bytes())
-    if manifest.get("protocol") != PROTOCOL or manifest.get("dataset") != "diversevul":
+    mode = manifest.get("protocol")
+    if mode not in (PROTOCOL, V3_PROTOCOL) or manifest.get("dataset") != "diversevul":
         raise ValueError("Supply the frozen development-only DiverseVul index.")
+    if mode == PROTOCOL and train_cohort != "train":
+        raise ValueError("The training control cohort requires the V3 index.")
     partitions = {}
     wanted = {}
-    for split, limit in (("train", train_limit), ("validation", validation_limit)):
-        entries = sorted(manifest[split], key=lambda row: sha256(f"{seed}:{row[0]}:{row[1]}".encode()).digest())
+    splits = {"train": train_limit, "validation": validation_limit}
+    if mode == V3_PROTOCOL:
+        splits["calibration"] = 0
+    for split, limit in splits.items():
+        source = train_cohort if split == "train" else split
+        entries = sorted(manifest[source], key=lambda row: sha256(f"{seed}:{row[0]}:{row[1]}".encode()).digest())
         partitions[split] = []
         for shard, offset, label in entries[:limit or None]:
             key = (shard, offset)
@@ -126,8 +137,14 @@ def collate(rows, pad_id):
     return padded, mask, [len(parts_) for parts_, _ in rows], torch.tensor([label for _, label in rows])
 
 
-def pool_logits(logits, lengths):
-    return torch.stack([item.mean(dim=0) for item in logits.float().split(lengths)])
+def pool_logits(logits, lengths, mode="mean"):
+    parts = logits.float().split(lengths)
+    if mode == "mean":
+        return torch.stack([item.mean(dim=0) for item in parts])
+    if mode == "max-margin":
+        margins = torch.stack([(item[:, 1] - item[:, 0]).max() for item in parts])
+        return torch.stack((-margins / 2, margins / 2), dim=1)
+    raise ValueError("Unknown window pooling.")
 
 
 def measures(targets, scores, threshold):
@@ -156,7 +173,7 @@ def select_threshold(targets, scores):
     return best[2]
 
 
-def infer(net, loader, dtype, device="cuda"):
+def infer(net, loader, dtype, device="cuda", *, pooling="mean"):
     truth, score = [], []
     net.eval()
     with torch.inference_mode():
@@ -164,11 +181,11 @@ def infer(net, loader, dtype, device="cuda"):
             with torch.autocast("cuda", dtype=dtype) if device == "cuda" else nullcontext():
                 logits = net(input_ids=ids.to(device), attention_mask=mask.to(device)).logits
             truth.extend(labels.tolist())
-            score.extend(pool_logits(logits, sizes).softmax(-1)[:, 1].tolist())
+            score.extend(pool_logits(logits, sizes, pooling).softmax(-1)[:, 1].tolist())
     return np.asarray(truth), np.asarray(score, dtype=np.float64)
 
 
-def pretrained_encoder(encoder, fine_tune, checkpoint=None, *, inference=False):
+def pretrained_encoder(encoder, fine_tune, checkpoint=None, *, inference=False, lora_rank=8, lora_layers="qv"):
     from huggingface_hub import hf_hub_download
     from peft import LoraConfig, PeftModel, TaskType, get_peft_model
     from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
@@ -190,8 +207,10 @@ def pretrained_encoder(encoder, fine_tune, checkpoint=None, *, inference=False):
     if checkpoint:
         network = PeftModel.from_pretrained(network, checkpoint, is_trainable=not inference)
     elif fine_tune == "lora":
-        network = get_peft_model(network, LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16,
-                                                     target_modules=["query", "value"], lora_dropout=.05))
+        targets = (["query", "value"] if lora_layers == "qv" else
+                   r"roberta\.encoder\.layer\.\d+\.(attention\.(self\.(query|key|value)|output\.dense)|intermediate\.dense|output\.dense)")
+        network = get_peft_model(network, LoraConfig(task_type=TaskType.SEQ_CLS, r=lora_rank, lora_alpha=2 * lora_rank,
+                                                     target_modules=targets, lora_dropout=.05))
     return network, tokenizer
 
 
@@ -211,6 +230,13 @@ def main():
     parser.add_argument("--patience", type=int, default=2)
     parser.add_argument("--train-limit", type=int, default=0)
     parser.add_argument("--validation-limit", type=int, default=0)
+    parser.add_argument("--train-cohort", choices=("train", "baseline_train"), default="train")
+    parser.add_argument("--objective", choices=("legacy-weighted", "ce", "weighted", "focal"), default="legacy-weighted")
+    parser.add_argument("--sampling", choices=("natural", "balanced"), default="natural")
+    parser.add_argument("--pooling", choices=("mean", "max-margin"), default="mean")
+    parser.add_argument("--lora-rank", type=int, choices=(4, 8, 16, 32), default=8)
+    parser.add_argument("--lora-layers", choices=("qv", "attention-mlp"), default="qv")
+    parser.add_argument("--checkpoint-store", type=Path)
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--resume", type=Path)
@@ -229,20 +255,25 @@ def main():
     torch.manual_seed(args.seed)
     started = perf_counter()
     _, revision, expected = MODELS[args.encoder]
-    net, tokenizer = pretrained_encoder(args.encoder, args.fine_tune, args.resume / "model" if args.resume else None)
+    if args.resume and (args.resume / MANIFEST).is_file():
+        verify(args.resume)
+    net, tokenizer = pretrained_encoder(args.encoder, args.fine_tune, args.resume / "model" if args.resume else None,
+                                        lora_rank=args.lora_rank, lora_layers=args.lora_layers)
     net.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     net.cuda()
     params = [parameter for parameter in net.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=args.lr)
     dtype = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 and torch.cuda.is_bf16_supported() else torch.float16
     scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
-    experiment = {key: value for key, value in vars(args).items() if key not in ("directory", "index", "output", "resume", "epochs")}
+    excluded = {"directory", "index", "output", "resume", "epochs", "checkpoint_store"}
+    experiment = {key: value for key, value in vars(args).items() if key not in excluded}
     experiment.update({"development_index_sha256": sha256(args.index.read_bytes()).hexdigest(),
                        "model_revision": revision, "base_weights_sha256": expected})
     history, first_epoch, best, stale = [], 1, (-1., -1.), 0
     if args.resume:
         state = torch.load(args.resume / "training-state.pt", weights_only=True, map_location="cpu")
-        if state["experiment"] != experiment:
+        settings = {key: parser.get_default(key) for key in ("train_cohort", "objective", "sampling", "pooling", "lora_rank", "lora_layers")}
+        if {**settings, **state["experiment"]} != experiment:
             raise ValueError("Resume requires identical model, input manifest and settings.")
         optimizer.load_state_dict(state["optimizer"])
         scaler.load_state_dict(state["scaler"])
@@ -250,30 +281,41 @@ def main():
         torch.cuda.set_rng_state(state["cuda_rng"])
         history, first_epoch, best, stale = state["history"], state["epoch"] + 1, tuple(state["best"]), state["stale"]
 
-    rows = load_development(args.directory, args.index, args.train_limit, args.validation_limit, args.seed)
+    rows = load_development(args.directory, args.index, args.train_limit, args.validation_limit, args.seed,
+                            train_cohort=args.train_cohort)
     train, train_coverage = encode_fold(rows["train"], tokenizer, args)
     valid, valid_coverage = encode_fold(rows["validation"], tokenizer, args)
+    coverage = {"train": train_coverage, "validation": valid_coverage}
+    calibration = None
+    if "calibration" in rows:
+        calibration, coverage["calibration"] = encode_fold(rows["calibration"], tokenizer, args)
     print(json.dumps({"gpu": torch.cuda.get_device_name(), "precision": str(dtype), "train": len(train),
-                      "validation": len(valid), "coverage": {"train": train_coverage, "validation": valid_coverage}}), flush=True)
+                      "validation": len(valid), "coverage": coverage}), flush=True)
 
     def batch(values):
         return collate(values, tokenizer.pad_token_id)
 
     valid_loader = DataLoader(valid, batch_size=args.batch_size, collate_fn=batch)
+    cal_loader = DataLoader(calibration, batch_size=args.batch_size, collate_fn=batch) if calibration else None
     n_positive = sum(label for _, label in train)
-    objective = nn.CrossEntropyLoss(weight=torch.tensor([1., (len(train) - n_positive) / n_positive], device="cuda"))
+    loss_fn = objective(args.objective, n_positive, len(train), "cuda")
+    class_counts = [len(train) - n_positive, n_positive]
     for epoch in range(first_epoch, args.epochs + 1):
         if stale >= args.patience:
             break
-        loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, collate_fn=batch,
-                            generator=torch.Generator().manual_seed(args.seed + epoch))
+        generator = torch.Generator().manual_seed(args.seed + epoch)
+        sampler = None
+        if args.sampling == "balanced":
+            sampler = WeightedRandomSampler([1 / class_counts[label] for _, label in train], len(train), generator=generator)
+        loader = DataLoader(train, batch_size=args.batch_size, shuffle=sampler is None, sampler=sampler,
+                            collate_fn=batch, generator=generator)
         net.train()
         optimizer.zero_grad(set_to_none=True)
         updates, total_loss, update_loss = 0, 0., 0.
         for step, (ids, mask, sizes, labels) in enumerate(loader, 1):
             with torch.autocast("cuda", dtype=dtype):
                 logits = net(input_ids=ids.cuda(), attention_mask=mask.cuda()).logits
-                loss = objective(pool_logits(logits, sizes), labels.cuda())
+                loss = loss_fn(pool_logits(logits, sizes, args.pooling), labels.cuda())
             tail = len(loader) % args.accumulation
             accumulation = tail if tail and step > len(loader) - tail else args.accumulation
             scaler.scale(loss / accumulation).backward()
@@ -292,10 +334,23 @@ def main():
                     print(f"Epoch {epoch}, CUDA updates: {updates}", flush=True)
         if updates == 0:
             raise RuntimeError("No finite GPU optimizer update was recorded.")
-        targets, scores = infer(net, valid_loader, dtype)
-        threshold = select_threshold(targets, scores)
-        stats = measures(targets, scores, threshold)
-        key = (stats["f1"], -stats["fpr"])
+        targets, scores = infer(net, valid_loader, dtype, pooling=args.pooling)
+        calibration_stats = {}
+        if cal_loader is not None:
+            cal_truth, cal_scores = infer(net, cal_loader, dtype, pooling=args.pooling)
+            scaling = fit_calibration(cal_truth, cal_scores)
+            cal_probabilities = calculate(cal_scores, scaling)
+            threshold = operating_point(cal_truth, cal_probabilities)
+            probabilities = calculate(scores, scaling)
+            stats = measures(targets, probabilities, threshold)
+            key = (stats["fpr"] <= .25, stats["f1"], -stats["fpr"])
+            calibration_stats = {"calibration_transform": scaling, "calibration": measures(cal_truth, cal_probabilities, threshold),
+                                 "validation_calibration": calibration_metrics(targets, scores, probabilities),
+                                 "prevalence_scenarios": prevalence_scenarios(stats["recall"], stats["fpr"])}
+        else:
+            threshold = select_threshold(targets, scores)
+            stats = measures(targets, scores, threshold)
+            key = (stats["f1"], -stats["fpr"])
         improved = key > best
         if improved:
             best, stale = key, 0
@@ -304,20 +359,25 @@ def main():
         checkpoint = args.output / f"epoch-{epoch:03d}"
         staging = checkpoint.with_suffix(".pending")
         checkpoint_row = {"epoch": epoch, "validation": stats, "threshold": threshold, "updates": updates,
-                          "mean_batch_loss": total_loss / len(loader), "best": improved, "checkpoint": checkpoint.name}
+                          "mean_batch_loss": total_loss / len(loader), "best": improved, "checkpoint": checkpoint.name,
+                          **calibration_stats}
         history.append(checkpoint_row)
         net.save_pretrained(staging / "model", safe_serialization=True)
         torch.save({"optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(), "epoch": epoch,
                     "history": history, "best": best, "stale": stale, "experiment": experiment,
                     "cpu_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state()}, staging / "training-state.pt")
+        seal(staging)
         staging.replace(checkpoint)
         metadata = {"experiment": experiment, "gpu": torch.cuda.get_device_name(), "precision": str(dtype),
                     "trainable_parameters": sum(parameter.numel() for parameter in params),
                     "gpu_peak_allocated_mib": round(torch.cuda.max_memory_allocated() / 2**20, 1),
-                    "coverage": {"train": train_coverage, "validation": valid_coverage}, "epochs": history,
+                    "coverage": coverage, "epochs": history,
                     "best_checkpoint": next(row["checkpoint"] for row in reversed(history) if row["best"]),
                     "elapsed_seconds_this_invocation": round(perf_counter() - started, 1)}
         write_json(args.output / "training.json", metadata)
+        if args.checkpoint_store:
+            mirror(checkpoint, args.checkpoint_store / checkpoint.name)
+            write_json(args.checkpoint_store / "training.json", metadata)
         print(json.dumps(checkpoint_row), flush=True)
 
 
