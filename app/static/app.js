@@ -504,7 +504,7 @@ async function openResult(id, watch = true) {
     $("result-meta").replaceChildren(...[data.filename, data.function_name + "()", data.model_version].filter(Boolean)
       .map((value) => element("span", value)));
     content("risk-score", data.score == null ? "Unavailable" : data.score.toFixed(3));
-    content("risk-threshold", data.threshold == null ? "No GGNN result" : "Threshold " + data.threshold.toFixed(2));
+    content("risk-threshold", data.threshold == null ? "No GGNN result" : "Uncalibrated · threshold " + data.threshold.toFixed(2));
     showSource(data.source, [...showDetectors(data), ...(report.lines ?? [])]);
     content("notes-title", available ? "Phi-3 Mini review hypothesis" : pending ? "Guidance pending" :
       report.status === "cancelled" ? "Guidance stopped" : data.flagged ? "Explanation unavailable" : "Analysis summary");

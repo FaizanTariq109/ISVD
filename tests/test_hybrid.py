@@ -210,6 +210,8 @@ def test_guidance_keeps_the_static_summary_and_matching_source_line(monkeypatch)
     async def generate(_self, payload, _cancel):
         request = json.loads(payload["messages"][-1]["content"])
         assert request["static_findings"][0]["rule"] == "nonzero-divisor"
+        assert len(request["remediation_checks"]) == 1
+        assert "divisor" in str(request["remediation_checks"]).lower()
         return {"message": {"content": json.dumps({"summary": "An unrelated unsupported claim.",
                                                      "evidence": ["return 10/count;"],
                                                      "remediation": "Validate the divisor before dividing."})}}

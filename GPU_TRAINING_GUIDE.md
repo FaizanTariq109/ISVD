@@ -1,0 +1,26 @@
+# ISVD GPU training guide
+
+The stable hybrid detector runs locally at [127.0.0.1:8765](http://127.0.0.1:8765) independently of training. The GPU workflows download public, pinned inputs directly into a private session. Keep application history, submitted functions, raw derived indexes for the external test and credentials outside the notebook. Preserve the tested checkpoint while research models are evaluated. [Stable baseline and rollback](docs/STABLE_HYBRID_BASELINE.md)
+
+## Launch the same workflow on either provider
+
+1. Open the corresponding [Colab notebook](training/ISVD_GPU_Colab.ipynb) or [Kaggle notebook](training/ISVD_GPU_Kaggle.ipynb) as a private notebook in your account. Select a free CUDA GPU. For Colab, a Tesla T4 was verified. Kaggle’s editor requires phone verification for GPU and internet access on this account. [Colab availability and limits](https://research.google.com/colaboratory/faq.html) · [Kaggle notebook guide](https://www.kaggle.com/docs/notebooks)
+2. Run the installation and corpus acquisition cells. They print the checked-out Git revision and verify every public shard. The development index must exist on the checked-out revision. It contains selected DiverseVul offsets for training and validation only. Verify the index commitment matches the local data audit. No Big-Vul labels or rows enter the trainer.
+3. Run `PROFILE = 'smoke'` and check the CUDA device, optimizer update count and the new epoch checkpoint. For a fresh comparison, use the same source revision, development index, seed and data budgets. Switch to `PROFILE = 'scale'` after the smoke run passes. Compare UniXcoder with CodeBERT, and compare prefix windows against chunked inputs at lengths 256 and 512 within the available session. Start one run at a time.
+4. Keep `training.json` and the chosen `epoch-*` directory in approved private storage before the free session expires. To resume, add `--resume` with the full saved epoch path and keep all configuration and data settings identical. The epoch directory includes the adapter or full model weights, optimizer, scaler and RNG state. Use a new output directory for an intentional protocol change. Treat `.pending` directories as incomplete.
+
+The default path uses LoRA on query and value layers with gradient checkpointing, mixed precision, accumulation, validation-only threshold selection and early stopping. Supported GPUs with compute capability 8 or higher use native BF16 where available. The T4 uses FP16. Full fine-tuning is available through `--fine-tune full` for a measured memory budget. Source bytes stay in bounded training windows. The report counts original tokens, covered tokens, capped functions and windows by split and label. Window logits are pooled to one function-level prediction before loss and metrics.
+
+## Reservation and reproduction
+
+On the reference Windows host, acquire each corpus separately into the ignored `data/research-v2` folder. The script downloads ranges with verified sizes and full-file SHA-256. The reserve command uses the previously evaluated data only to exclude overlap. Keep `sealed-bigvul.json` and the raw corpora local.
+
+~~~powershell
+.venv/Scripts/python.exe -m training.acquire_v2 diversevul
+.venv/Scripts/python.exe -m training.acquire_v2 bigvul
+.venv/Scripts/python.exe -m training.acquire_v2 juliet
+.venv/Scripts/python.exe -m training.research_v2_data reserve
+.venv/Scripts/python.exe -m training.research_v2_data juliet
+~~~
+
+The `development-index.json` export contains public DiverseVul shard offsets and labels. Its commitment field binds it to the sealed test manifest without showing its rows. Freeze model settings, calibration threshold, selected checkpoint hash and comparison policy using validation data before a final evaluation. The CodeBERT and UniXcoder checkpoint revisions and SHA-256 values are in `training/gpu_finetune_v2.py`. Audit final output against the SRS gate before any default-model change.

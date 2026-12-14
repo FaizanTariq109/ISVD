@@ -1,5 +1,11 @@
 # Progress
 
+## 14 December 2026 GPU research cycle
+
+- Preserved accepted commit `659827c`. The stable rollback documentation and existing Loopback history are separate from new research.
+- Verified authorization in the signed-in notebook services. Kaggle's draft requires phone verification for GPU and internet. A private Colab notebook reached a free Tesla T4 and completed a real UniXcoder LoRA smoke with four optimizer updates and a verified adapter parameter change.
+- Started checksum-verified public corpus acquisition and local test reservation. DiverseVul, Big-Vul and NIST Juliet artifacts stay in `data/research-v2`. The work is recorded in `.tools/research-v2-reservation.log` and the pinned dataset config.
+
 ## 14 December 2026 hybrid continuation
 
 - Recovered the finished 51-test suite and the real hybrid browser replay from the checkpoint. The 188 reserved test functions remain consumed. The next experiment compares native Joern dependency relations against AST/CFG alone, with a matched, fixed Devign train/validation selection and the same compact GGNN configuration. No holdout will be opened or checkpoint promoted during this comparison.

@@ -14,6 +14,17 @@ from isvd.graph import Cancelled
 from isvd.model import Prediction
 from isvd.source import Source, function_nodes, parse
 
+REMEDIATION_CHECKS = {
+    "CWE-119": "Identify the actual destination capacity, account for the bytes written and handle insufficient capacity.",
+    "CWE-120": "Bound the copy by the destination capacity and account for any required string terminator.",
+    "CWE-129": "Check the index against the available extent, including a lower bound when the index can be negative.",
+    "CWE-369": "Check the divisor before evaluation and use the function's existing failure contract when it is zero.",
+    "CWE-401": "Trace ownership on each exit path and release or transfer the allocation once.",
+    "CWE-415": "Identify the allocation owner and make the cleanup paths release it at most once.",
+    "CWE-416": "End all uses before release and check aliases and ownership transfers in the callers.",
+    "CWE-476": "Establish a non-null pointer before dereference and handle the null path according to the caller contract.",
+}
+
 Summary = Annotated[str, StringConstraints(strip_whitespace=True, min_length=12, max_length=550)]
 Fix = Annotated[str, StringConstraints(strip_whitespace=True, min_length=12, max_length=650)]
 Snippet = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=180)]
@@ -170,7 +181,10 @@ class Ollama:
         evidence_lines = {lines[item["line"] - 1].strip() for item in selected}
         candidates = [quote for quote in evidence_options(source.text, context) if quote in evidence_lines]
         supplied = [{key: item[key] for key in ("category", "rule", "confidence")} for item in selected]
-        request = {"source": context, "scope": "source excerpts", "static_findings": supplied}
+        checks = {item["rule"]: REMEDIATION_CHECKS[item["cwe"]] for item in selected
+                  if item.get("cwe") in REMEDIATION_CHECKS}
+        request = {"source": context, "scope": "source excerpts", "static_findings": supplied,
+                   "remediation_checks": checks}
         prompt = [{"role": "system", "content": SYSTEM + " Explain only a supplied finding. Keep potential findings uncertain."},
                   *EXAMPLES, {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
         report = self._report(source, context, candidates, True, prompt, cancel)

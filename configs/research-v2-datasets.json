@@ -1,0 +1,25 @@
+{
+  "diversevul": {
+    "repository": "bstee615/diversevul",
+    "revision": "3ed5dae8fdf3f6026f1e260f789656c4bb6d98e6",
+    "files": [
+      ["data/train-00000-of-00002-06b0cca04c9bb0f2.parquet", 123821150, "34d400833edcaf2709ed764dd047e2b93a057df5919c0a6363ade4debbe4c155"],
+      ["data/train-00001-of-00002-0fb7d9c1c879fb27.parquet", 123515656, "3f70e986bb1a0baf0633c12f5dc9be310814323c81a085bca1ce14f1c5b8fd98"],
+      ["data/validation-00000-of-00001-4e4cf40ca95c048a.parquet", 30763968, "4d4573037429fa578b458d073822e36d3cefb9ec929aa7069a0f8e9a96aa8c3e"],
+      ["data/test-00000-of-00001-467ddf31930d18ee.parquet", 30729744, "c4cffa76a6ac0253237ccf19d4c9bbe82485d4bf7c4d3c19d11f878e6ffd8aaf"]
+    ]
+  },
+  "bigvul": {
+    "repository": "bstee615/bigvul",
+    "revision": "4d8647a9b52fdd2ae42343c60fd6c7c48bbff25e",
+    "files": [
+      ["data/train-00000-of-00001-c6410a8bb202ca06.parquet", 177115162, "6eb9a222a30e327e2f9b2a3b6dee24ccbc5a6139ac1ccdddc36c4d93d99cb531"],
+      ["data/validation-00000-of-00001-d21ad392180d1f79.parquet", 37905983, "68003cac92fd5d3bae78c3d495fee3e081ba3115d497cab41b43733f8ffb8d53"],
+      ["data/test-00000-of-00001-d20b0e7149fa6eeb.parquet", 37948563, "c55b9ea5553d779713cfddc133cc040359f860c75b89f4ef95513fbfe4752b39"]
+    ]
+  },
+  "juliet": {
+    "url": "https://samate.nist.gov/SARD/downloads/test-suites/2017-10-01-juliet-test-suite-for-c-cplusplus-v1-3.zip",
+    "files": [["juliet-1.3.zip", 152957342, "ada9d7e1c323d283446df3f55bdee0d00bda1fed786785fe98764d58688f38eb"]]
+  }
+}

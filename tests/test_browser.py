@@ -138,6 +138,8 @@ def test_desktop_figma_states_and_history(tmp_path, theme):
         capture("P04-in-progress")
         gate.set()
         expect(page.get_by_role("heading", name="Potentially vulnerable")).to_be_visible()
+        expect(page.get_by_text("GGNN score", exact=True)).to_be_visible()
+        expect(page.locator("#risk-threshold")).to_contain_text("Uncalibrated")
         expect(page.get_by_role("button", name="Copy fix")).to_be_visible()
         capture("P05-flagged")
         page.context.grant_permissions(["clipboard-read", "clipboard-write"])
