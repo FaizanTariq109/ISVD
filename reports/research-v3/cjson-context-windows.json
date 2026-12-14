@@ -1,0 +1,29 @@
+{
+  "clang": "clang version 21.1.8",
+  "commit": "c859b25da02955fef659d658b8f324b5cde87be3",
+  "header_sha256": "254db291898b17874be2503607afe483ecd80274effb427a88da9029b0a26e6b",
+  "project": "cJSON",
+  "single_functions": {
+    "buffer_skip_whitespace": {
+      "status": "project_declaration_missing"
+    },
+    "cJSON_New_Item": {
+      "status": "project_declaration_missing"
+    },
+    "cast_away_const": {
+      "diagnostics": 0,
+      "status": "complete"
+    },
+    "compare_double": {
+      "status": "project_declaration_missing"
+    },
+    "get_decimal_point": {
+      "diagnostics": 0,
+      "status": "complete"
+    }
+  },
+  "source_sha256": "7d05ec953edbcff23f06b27f634839f95761b23cc784505b1294a130dfa20d26",
+  "translation_unit": {
+    "status": "toolchain_or_header_missing"
+  }
+}

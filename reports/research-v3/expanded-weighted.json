@@ -1,0 +1,235 @@
+{
+  "best_checkpoint": "epoch-002",
+  "coverage": {
+    "calibration": {
+      "0": {
+        "covered_tokens": 766813,
+        "functions": 2578,
+        "incomplete_functions": 92,
+        "tokens": 861176,
+        "windows": 4821
+      },
+      "1": {
+        "covered_tokens": 40521,
+        "functions": 66,
+        "incomplete_functions": 10,
+        "tokens": 60612,
+        "windows": 200
+      }
+    },
+    "train": {
+      "0": {
+        "covered_tokens": 4092519,
+        "functions": 13516,
+        "incomplete_functions": 412,
+        "tokens": 4595221,
+        "windows": 25014
+      },
+      "1": {
+        "covered_tokens": 472464,
+        "functions": 803,
+        "incomplete_functions": 109,
+        "tokens": 630511,
+        "windows": 2405
+      }
+    },
+    "validation": {
+      "0": {
+        "covered_tokens": 687866,
+        "functions": 2152,
+        "incomplete_functions": 85,
+        "tokens": 770247,
+        "windows": 4133
+      },
+      "1": {
+        "covered_tokens": 80016,
+        "functions": 128,
+        "incomplete_functions": 20,
+        "tokens": 103438,
+        "windows": 394
+      }
+    }
+  },
+  "elapsed_seconds_this_invocation": 876.2,
+  "epochs": [
+    {
+      "best": true,
+      "calibration": {
+        "accuracy": 0.9322995461422088,
+        "average_precision": 0.09992057351845277,
+        "confusion_matrix": {
+          "fn": 46,
+          "fp": 133,
+          "tn": 2445,
+          "tp": 20
+        },
+        "count": 2644,
+        "f1": 0.182648401826484,
+        "fnr": 0.696969696969697,
+        "fpr": 0.051590380139643136,
+        "negative": 2578,
+        "positive": 66,
+        "precision": 0.13071895424836602,
+        "recall": 0.30303030303030304,
+        "roc_auc": 0.7388655758516116
+      },
+      "calibration_transform": {
+        "intercept": -2.511515561627481,
+        "slope": 0.7046526349929713
+      },
+      "checkpoint": "epoch-001",
+      "epoch": 1,
+      "mean_batch_loss": 0.953784108895668,
+      "prevalence_scenarios": {
+        "0.005": {
+          "f1": 0.02254137473522497,
+          "precision": 0.011741198950518193
+        },
+        "0.01": {
+          "f1": 0.04307637560606735,
+          "precision": 0.023324373536807424
+        },
+        "0.04": {
+          "f1": 0.13599213593596404,
+          "precision": 0.08967663073674853
+        },
+        "0.1": {
+          "f1": 0.23917016547295628,
+          "precision": 0.2080433101314772
+        }
+      },
+      "threshold": 0.07495114088021729,
+      "updates": 894,
+      "validation": {
+        "accuracy": 0.8473684210526315,
+        "average_precision": 0.11081004136232149,
+        "confusion_matrix": {
+          "fn": 92,
+          "fp": 256,
+          "tn": 1896,
+          "tp": 36
+        },
+        "count": 2280,
+        "f1": 0.17142857142857143,
+        "fnr": 0.71875,
+        "fpr": 0.11895910780669144,
+        "negative": 2152,
+        "positive": 128,
+        "precision": 0.1232876712328767,
+        "recall": 0.28125,
+        "roc_auc": 0.7202039527184014
+      },
+      "validation_calibration": {
+        "brier": 0.05203854761424285,
+        "log_loss": 0.2050607061295918,
+        "raw_brier": 0.11192623500198114,
+        "raw_log_loss": 0.3628310981055253
+      }
+    },
+    {
+      "best": true,
+      "calibration": {
+        "accuracy": 0.9175491679273827,
+        "average_precision": 0.09045843208560118,
+        "confusion_matrix": {
+          "fn": 44,
+          "fp": 174,
+          "tn": 2404,
+          "tp": 22
+        },
+        "count": 2644,
+        "f1": 0.16793893129770993,
+        "fnr": 0.6666666666666666,
+        "fpr": 0.06749418153607448,
+        "negative": 2578,
+        "positive": 66,
+        "precision": 0.11224489795918367,
+        "recall": 0.3333333333333333,
+        "roc_auc": 0.7421568281731198
+      },
+      "calibration_transform": {
+        "intercept": -2.1610077774860867,
+        "slope": 0.6509557540455725
+      },
+      "checkpoint": "epoch-002",
+      "epoch": 2,
+      "mean_batch_loss": 0.8217257586842424,
+      "prevalence_scenarios": {
+        "0.005": {
+          "f1": 0.021218858629876384,
+          "precision": 0.010899660989478518
+        },
+        "0.01": {
+          "f1": 0.041105925887085296,
+          "precision": 0.021670828969628613
+        },
+        "0.04": {
+          "f1": 0.13836960084722258,
+          "precision": 0.08372237784002491
+        },
+        "0.1": {
+          "f1": 0.2626777081039683,
+          "precision": 0.1959213401310998
+        }
+      },
+      "threshold": 0.06401435234905802,
+      "updates": 894,
+      "validation": {
+        "accuracy": 0.7947368421052632,
+        "average_precision": 0.1003346945362584,
+        "confusion_matrix": {
+          "fn": 77,
+          "fp": 391,
+          "tn": 1761,
+          "tp": 51
+        },
+        "count": 2280,
+        "f1": 0.17894736842105263,
+        "fnr": 0.6015625,
+        "fpr": 0.18169144981412638,
+        "negative": 2152,
+        "positive": 128,
+        "precision": 0.11538461538461539,
+        "recall": 0.3984375,
+        "roc_auc": 0.6971004443540891
+      },
+      "validation_calibration": {
+        "brier": 0.052898113998502076,
+        "log_loss": 0.20969965791128306,
+        "raw_brier": 0.09105419741928317,
+        "raw_log_loss": 0.30641665835164084
+      }
+    }
+  ],
+  "experiment": {
+    "accumulation": 2,
+    "base_weights_sha256": "e28385bb916434983692dfdd57f5c78c64f92d4a26614965d1e9d150b4a37145",
+    "batch_size": 8,
+    "context": 256,
+    "development_index_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8",
+    "encoder": "unixcoder",
+    "fine_tune": "lora",
+    "lora_layers": "qv",
+    "lora_rank": 8,
+    "lr": 0.0002,
+    "max_windows": 6,
+    "model_revision": "5f0dc256eb0904af496d427451da5d7f90261676",
+    "objective": "weighted",
+    "patience": 2,
+    "pooling": "mean",
+    "sampling": "natural",
+    "seed": 2026,
+    "train_cohort": "train",
+    "train_limit": 0,
+    "validation_limit": 0,
+    "window_policy": "chunks"
+  },
+  "gpu": "Tesla T4",
+  "gpu_peak_allocated_mib": 1190.3,
+  "precision": "torch.float16",
+  "trainable_parameters": 887042,
+  "source_ref": "f0e0da6",
+  "provider": "Colab free",
+  "torch": "2.14.1+cu130",
+  "partition": "grouped_development_validation"
+}

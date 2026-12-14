@@ -5,6 +5,7 @@
 - Started from verified `40677ab` with the loopback hybrid and frozen GGNN healthy. The user confirmed that FYP 2 is several months away. Model research and durable experiment evidence take priority over release activities.
 - Reconnected to a new free Colab GPU runtime. The previous runtime had expired and the Files pane contained the fresh `sample_data` directory. Kaggle still requires account phone verification for GPU and Internet.
 - Recovered the reason for the 4,015-function V2 training split. It contained all 803 eligible positives and exactly four sampled negatives per positive. The V3 expansion admits additional negatives only from V2-certified training projects and filters cross-fold duplicates and overlapping commits. The exact grouped audit is running under `.tools/research-v3-exact-dataset.log`. The Big-Vul reservation is excluded from data access.
+- The completed exact audit retained 14,319 training functions, 2,644 calibration functions and 2,280 validation functions. The free Colab T4 completed 1,788 updates in the expanded UniXcoder trial. Validation reached F1 0.1789 and FPR 0.1817 after the separate threshold calibration. The matched control and synthetic transfer trials are running separately. The isolated app and data protections remain in place. [V3 results](MODEL_RESEARCH_V3_REPORT.md)
 
 ## 14 December 2026 GPU research cycle
 
