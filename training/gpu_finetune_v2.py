@@ -134,6 +134,7 @@ def measures(targets, scores, threshold):
     predicted = scores >= threshold
     tn, fp, fn, tp = confusion_matrix(targets, predicted, labels=[0, 1]).ravel()
     return {"count": len(targets), "positive": int(tp + fn), "negative": int(tn + fp),
+            "accuracy": float((tn + tp) / len(targets)),
             "precision": float(tp / max(tp + fp, 1)), "recall": float(tp / (tp + fn)),
             "f1": float(f1_score(targets, predicted, zero_division=0)), "fpr": float(fp / (tn + fp)),
             "fnr": float(fn / (tp + fn)), "roc_auc": float(roc_auc_score(targets, scores)),

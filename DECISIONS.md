@@ -1,5 +1,9 @@
 # Technical decisions
 
+## 14 December 2026 grouped GPU research
+
+The GPU workflow uses DiverseVul for train and validation, Big-Vul for an independently reserved cohort, Juliet for synthetic regression research and Devign as historical evidence. Grouping and clone checks occur before fitting. The same validation subset supports matched context-length and encoder trials. Only the published development offsets travel with the training code. Model changes wait for independent evidence and academic review. [Research report](MODEL_RESEARCH_V2_REPORT.md) · [Research model card](docs/MODEL_CARD_RESEARCH_V2.md)
+
 ## Hybrid detection follow-up
 
 - Keep the original checkpoint threshold and feature input as a measured neural baseline. Export Joern dependency links separately. The matched motif probe checks their value without promoting an unverified checkpoint.

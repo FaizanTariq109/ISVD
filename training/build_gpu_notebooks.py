@@ -47,7 +47,7 @@ run('-m', 'training.acquire_v2', 'diversevul', '--out', DATA)
 print('Development manifest:', INDEX.name)
 '''
 
-TRAIN = '''PROFILE = 'smoke'  # Set to 'scale' after checking finite CUDA optimizer updates.
+TRAIN = '''PROFILE = 'smoke'  # Use 'scale' for matched comparisons and 'full' for the whole development split.
 ENCODER = 'unixcoder'  # Alternative: 'codebert'
 CONTEXT = 256        # Alternative: 512
 WINDOW_POLICY = 'chunks'  # Alternative: 'prefix'
@@ -55,6 +55,8 @@ if PROFILE == 'smoke':
     limits = ['--train-limit', '128', '--validation-limit', '192', '--epochs', '1']
 elif PROFILE == 'scale':
     limits = ['--train-limit', '2048', '--validation-limit', '1024', '--epochs', '2']
+elif PROFILE == 'full':
+    limits = ['--epochs', '2']
 else:
     raise ValueError('Unknown training profile.')
 DEST = OUTPUT / f'{PROFILE}-{ENCODER}-{CONTEXT}-{WINDOW_POLICY}'
@@ -72,6 +74,17 @@ print(json.dumps({'revision': rev, 'gpu': report['gpu'], 'precision': report['pr
                   'gpu_peak_allocated_mib': report['gpu_peak_allocated_mib']}, indent=2))
 '''
 
+EXPORT = '''# Archive the chosen checkpoint in private session storage for local download.
+import tarfile
+
+checkpoint = DEST / report['best_checkpoint']
+archive_path = OUTPUT / f'{DEST.name}-checkpoint.tar.gz'
+with tarfile.open(archive_path, 'w:gz') as archive:
+    archive.add(DEST / 'training.json', 'training.json')
+    archive.add(checkpoint, checkpoint.name)
+print(archive_path)
+'''
+
 
 def code(text):
     return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
@@ -84,7 +97,7 @@ def build(provider, work):
              "Keep local application data, evaluation rows and credentials out of the notebook. "
              "This notebook measures training and validation. The independent evaluation stays local and sealed.\n")
     return {"cells": [{"cell_type": "markdown", "metadata": {}, "source": intro.splitlines(keepends=True)},
-                      code(BOOTSTRAP.replace("WORKSPACE", repr(work))), code(DATA), code(TRAIN), code(REPORT)],
+                      code(BOOTSTRAP.replace("WORKSPACE", repr(work))), code(DATA), code(TRAIN), code(REPORT), code(EXPORT)],
             "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "T4"},
                          "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
             "nbformat": 4, "nbformat_minor": 4}

@@ -11,6 +11,7 @@ import torch
 
 from evaluation.research_v2 import comparison, extract
 from evaluation.research_v2_final import frozen_spec, intervals, read_reserved
+from evaluation.research_v2_fusion import compare
 from isvd.graph import GraphError
 from training.acquire_v2 import digest
 from training.build_gpu_notebooks import build
@@ -105,3 +106,14 @@ def test_final_protocol_binds_the_checkpoint_threshold_and_manifest(tmp_path):
 def test_project_bootstrap_resamples_groups():
     values = intervals(np.array([1, 0, 1, 0]), np.array([1, 0, 1, 0]), ["a", "a", "b", "b"], replicates=12)
     assert values == {"f1": [1., 1.], "fpr": [0., 0.], "replicates_with_both_classes": 12}
+
+
+def test_fusion_uses_the_same_held_groups_for_every_candidate():
+    projects = [f"fixture-{i}" for i in range(20) for _ in range(2)]
+    truth = np.tile([0, 1], 20)
+    inputs = np.column_stack((.15 + .7 * truth, .75 - .6 * truth, .2 + .4 * truth, truth))
+    report = compare(projects, truth, inputs, [("CWE-125",)] * len(truth))
+    assert report["calibration_projects"] + report["grouped_validation_projects"] == 20
+    for result in report["results"].values():
+        assert result["grouped_validation"]["count"] == 2 * report["grouped_validation_projects"]
+        assert result["cwe_positive_recall"]["CWE-125"]["support"] == report["grouped_validation_projects"]

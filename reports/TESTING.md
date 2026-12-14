@@ -1,5 +1,7 @@
 # ISVD verification
 
+The GPU research cycle passed 61 tests with two upstream deprecation warnings. Coverage includes GPU window packing, class pooling and threshold constraints, frozen test commitments, project-level calibration and bootstrap logic, Clang input diagnostics and the uncalibrated GGNN score label in both themes. The native Edge replay used separate SQLite history on port 8766. It checked two invalid inputs, grounded `CWE-369` guidance and clipboard equivalence, and an unflagged guarded counterpart. Local outputs are under `reports/screenshots/research-v2-live`. SQLite integrity and preservation of the 41 original scans were checked against the primary history read-only. [V2 research report](../MODEL_RESEARCH_V2_REPORT.md)
+
 The 14 December continuation passed 52 tests. It verified typed Joern checkpoint compatibility, a real Clang result and a missing-project declaration diagnostic. The earlier real browser replay verified separate detection evidence, source-line navigation, both themes, invalid-input rejection and clipboard parity with grounded local guidance. See [Hybrid detection](../HYBRID_DETECTION_REPORT.md#application-verification).
 
 | Check | Command | Evidence |

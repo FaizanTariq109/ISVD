@@ -39,4 +39,5 @@ Select **Scan history** to filter and reopen stored results. Deletion removes th
 - [Architecture and database design](docs/ARCHITECTURE.md) and [API](docs/API.md)
 - [Installation and deployment](docs/DEPLOYMENT.md), [training and data](docs/TRAINING.md), and [evaluation](reports/EVALUATION.md)
 - [Test evidence](reports/TESTING.md) and [user manual, demo and viva](docs/USER_AND_VIVA.md)
+- [GPU training guide](GPU_TRAINING_GUIDE.md), [V2 research report](MODEL_RESEARCH_V2_REPORT.md) and [stable rollback](docs/STABLE_HYBRID_BASELINE.md)
 - [Final readiness](FINAL_READINESS_REPORT.md), [dataset audit](docs/DATASET_AUDIT.md), [model card](docs/MODEL_CARD.md) and [experiments](reports/MODEL_EXPERIMENTS.md)

@@ -12,3 +12,5 @@
 | P11 Delivery | Local setup and deployment evidence, research documentation, demo and viva |
 
 The readiness follow-up includes a validation-selected candidate, a separate project-filtered evaluation and a documented asynchronous workflow. P11 remains open for the model quality gate, actual usability sessions, Product Owner sign-off and any authorized public deployment. See [Final readiness](FINAL_READINESS_REPORT.md) for evidence and exact next actions.
+
+The V2 GPU research milestone acquired three pinned corpora, ran grouped validation on Colab and reserved the independent Big-Vul cohort. Experimental model promotion remains open. [V2 evidence and status](MODEL_RESEARCH_V2_REPORT.md)

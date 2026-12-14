@@ -4,7 +4,9 @@
 
 - Preserved accepted commit `659827c`. The stable rollback documentation and existing Loopback history are separate from new research.
 - Verified authorization in the signed-in notebook services. Kaggle's draft requires phone verification for GPU and internet. A private Colab notebook reached a free Tesla T4 and completed a real UniXcoder LoRA smoke with four optimizer updates and a verified adapter parameter change.
-- Started checksum-verified public corpus acquisition and local test reservation. DiverseVul, Big-Vul and NIST Juliet artifacts stay in `data/research-v2`. The work is recorded in `.tools/research-v2-reservation.log` and the pinned dataset config.
+- Completed checksum-verified DiverseVul, Big-Vul and NIST Juliet acquisition and sealed a 9,629-function final test with 569 positives. The 4,015-function development training partition and 4,934-function validation partition use disjoint projects. Git carries the development offsets and aggregate audit. Raw corpora, the sealed locators and SQLite history stay local.
+- The repository's free T4 run at `7e3f967` completed a grouped 128-function smoke and a two-epoch UniXcoder run on 2,048 training and 1,024 validation inputs. The best observed UniXcoder F1 was 0.1978 on validation. The matched CodeBERT run reached 0.2000 F1 at FPR 0.0202 and recall 0.1765. The context and fusion measurements are in progress. [Research report](MODEL_RESEARCH_V2_REPORT.md)
+- Rechecked the original GGNN, dependency-aware GGNN, static engines and hybrid on matched grouped validation input. Clang completed 33 of 1,024 and reported surrounding project dependencies for 973. The latest full suite passed 61 tests. SQLite returned `ok`, with all 41 original scans among 43 current rows.
 
 ## 14 December 2026 hybrid continuation
 

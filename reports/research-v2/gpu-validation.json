@@ -1,0 +1,371 @@
+{
+  "partition": "development_validation",
+  "source_ref": "7e3f967",
+  "provider": "Colab free Tesla T4",
+  "torch": "2.14.1+cu130",
+  "precision": "float16",
+  "method": "LoRA q/v",
+  "seed": 2026,
+  "development_index_sha256": "4119183e06e43a1989d40a392e0596f87dcba3d0053bb863681d6bb4a6ae6ddb",
+  "operational_devign": {
+    "cuda_test_sum": 16.0,
+    "train": 16,
+    "validation": 16,
+    "train_truncated": 10,
+    "validation_truncated": 6,
+    "correct": 6,
+    "updates": 4,
+    "peak_mib": 858.2,
+    "update_losses": [
+      0.71875,
+      0.60815,
+      0.87549,
+      0.60693
+    ],
+    "adapter_change_verified": true
+  },
+  "runs": [
+    {
+      "encoder": "unixcoder",
+      "positions": 256,
+      "window_policy": "chunks",
+      "max_windows": 6,
+      "elapsed_seconds": 29.1,
+      "peak_allocated_mib": 718.3,
+      "best_epoch": 1,
+      "adapter_sha256": "f5052d15646d6ecac9a758c5336e56f7f9ef0ad76bf01f1ec16c2c1b7512adbb",
+      "coverage": {
+        "train": {
+          "0": {
+            "functions": 105,
+            "incomplete_functions": 2,
+            "covered_tokens": 28856,
+            "tokens": 30166
+          },
+          "1": {
+            "functions": 23,
+            "incomplete_functions": 5,
+            "covered_tokens": 16193,
+            "tokens": 20635
+          }
+        },
+        "validation": {
+          "0": {
+            "functions": 185,
+            "incomplete_functions": 6,
+            "covered_tokens": 63101,
+            "tokens": 74890
+          },
+          "1": {
+            "functions": 7,
+            "incomplete_functions": 3,
+            "covered_tokens": 6166,
+            "tokens": 11570
+          }
+        }
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "updates": 8,
+          "threshold": 0.47,
+          "mean_batch_loss": 0.6505063276272267,
+          "validation": {
+            "count": 192,
+            "confusion_matrix": {
+              "tn": 178,
+              "fp": 7,
+              "fn": 5,
+              "tp": 2
+            },
+            "precision": 0.2222222222222222,
+            "recall": 0.2857142857142857,
+            "f1": 0.25,
+            "fpr": 0.03783783783783784,
+            "fnr": 0.7142857142857143,
+            "roc_auc": 0.664092664092664,
+            "average_precision": 0.13106289473964053
+          }
+        }
+      ]
+    },
+    {
+      "encoder": "unixcoder",
+      "positions": 256,
+      "window_policy": "chunks",
+      "max_windows": 6,
+      "elapsed_seconds": 229.0,
+      "peak_allocated_mib": 757.6,
+      "best_epoch": 2,
+      "adapter_sha256": "639f0503e2b98f2288aba7ea6016f79601ee25bef9afeca0111788597e1bb28e",
+      "coverage": {
+        "train": {
+          "0": {
+            "functions": 1637,
+            "incomplete_functions": 54,
+            "covered_tokens": 506247,
+            "tokens": 574140
+          },
+          "1": {
+            "functions": 411,
+            "incomplete_functions": 56,
+            "covered_tokens": 243931,
+            "tokens": 319056
+          }
+        },
+        "validation": {
+          "0": {
+            "functions": 990,
+            "incomplete_functions": 32,
+            "covered_tokens": 301807,
+            "tokens": 342789
+          },
+          "1": {
+            "functions": 34,
+            "incomplete_functions": 5,
+            "covered_tokens": 20256,
+            "tokens": 28839
+          }
+        }
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "updates": 128,
+          "threshold": 0.43,
+          "mean_batch_loss": null,
+          "validation": {
+            "count": 1024,
+            "confusion_matrix": {
+              "tn": 800,
+              "fp": 190,
+              "fn": 14,
+              "tp": 20
+            },
+            "precision": 0.09523809523809523,
+            "recall": 0.5882352941176471,
+            "f1": 0.16393442622950818,
+            "fpr": 0.1919191919191919,
+            "fnr": 0.4117647058823529,
+            "roc_auc": 0.78592,
+            "average_precision": 0.1018
+          }
+        },
+        {
+          "epoch": 2,
+          "updates": 128,
+          "threshold": 0.62,
+          "mean_batch_loss": null,
+          "validation": {
+            "count": 1024,
+            "confusion_matrix": {
+              "tn": 860,
+              "fp": 130,
+              "fn": 16,
+              "tp": 18
+            },
+            "precision": 0.12162162162162163,
+            "recall": 0.5294117647058824,
+            "f1": 0.1978021978021978,
+            "fpr": 0.13131313131313133,
+            "fnr": 0.47058823529411764,
+            "roc_auc": 0.78064,
+            "average_precision": 0.09918
+          }
+        }
+      ]
+    },
+    {
+      "encoder": "codebert",
+      "positions": 256,
+      "window_policy": "chunks",
+      "max_windows": 6,
+      "elapsed_seconds": 145.4,
+      "peak_allocated_mib": 754.9,
+      "best_epoch": 1,
+      "adapter_sha256": "ca660c90f776e33fec1449c428ce285cd28c1781169f17625b7ba62c2b66ae38",
+      "coverage": {
+        "train": {
+          "0": {
+            "functions": 1637,
+            "incomplete_functions": 96,
+            "covered_tokens": 619523,
+            "tokens": 766450
+          },
+          "1": {
+            "functions": 411,
+            "incomplete_functions": 86,
+            "covered_tokens": 292679,
+            "tokens": 443365
+          }
+        },
+        "validation": {
+          "0": {
+            "functions": 990,
+            "incomplete_functions": 57,
+            "covered_tokens": 367326,
+            "tokens": 448935
+          },
+          "1": {
+            "functions": 34,
+            "incomplete_functions": 5,
+            "covered_tokens": 25666,
+            "tokens": 42175
+          }
+        }
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "updates": 126,
+          "threshold": 0.45,
+          "mean_batch_loss": 0.613503661355935,
+          "validation": {
+            "count": 1024,
+            "confusion_matrix": {
+              "tn": 970,
+              "fp": 20,
+              "fn": 28,
+              "tp": 6
+            },
+            "precision": 0.23076923076923078,
+            "recall": 0.17647058823529413,
+            "f1": 0.2,
+            "fpr": 0.020202020202020204,
+            "fnr": 0.8235294117647058,
+            "roc_auc": 0.7709447415329769,
+            "average_precision": 0.13826654792022602
+          }
+        }
+      ]
+    },
+    {
+      "encoder": "unixcoder",
+      "positions": 256,
+      "window_policy": "prefix",
+      "max_windows": 6,
+      "elapsed_seconds": 116.3,
+      "peak_allocated_mib": 573.7,
+      "best_epoch": 1,
+      "adapter_sha256": "ac2f462db4f9d39f1820f1fcb9ee8dc6fd3c2addac9142b135ad684ad4a1ba80",
+      "coverage": {
+        "train": {
+          "0": {
+            "functions": 1637,
+            "incomplete_functions": 618,
+            "covered_tokens": 271584,
+            "tokens": 574140
+          },
+          "1": {
+            "functions": 411,
+            "incomplete_functions": 268,
+            "covered_tokens": 86503,
+            "tokens": 319056
+          }
+        },
+        "validation": {
+          "0": {
+            "functions": 990,
+            "incomplete_functions": 357,
+            "covered_tokens": 156122,
+            "tokens": 342789
+          },
+          "1": {
+            "functions": 34,
+            "incomplete_functions": 24,
+            "covered_tokens": 7483,
+            "tokens": 28839
+          }
+        }
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "updates": 128,
+          "threshold": 0.7,
+          "mean_batch_loss": 0.6048669682004402,
+          "validation": {
+            "count": 1024,
+            "confusion_matrix": {
+              "tn": 958,
+              "fp": 32,
+              "fn": 28,
+              "tp": 6
+            },
+            "precision": 0.15789473684210525,
+            "recall": 0.17647058823529413,
+            "f1": 0.16666666666666666,
+            "fpr": 0.03232323232323232,
+            "fnr": 0.8235294117647058,
+            "roc_auc": 0.756833036244801,
+            "average_precision": 0.12060104235973197
+          }
+        }
+      ]
+    },
+    {
+      "encoder": "unixcoder",
+      "positions": 512,
+      "window_policy": "prefix",
+      "max_windows": 6,
+      "elapsed_seconds": 113.6,
+      "peak_allocated_mib": 610.8,
+      "best_epoch": 1,
+      "adapter_sha256": "0fbc78b019dc291b9921c7717bc8434b0c5ac2ab17cb213809deec5fdf761cbd",
+      "coverage": {
+        "train": {
+          "0": {
+            "functions": 1637,
+            "incomplete_functions": 282,
+            "covered_tokens": 380037,
+            "tokens": 574140
+          },
+          "1": {
+            "functions": 411,
+            "incomplete_functions": 183,
+            "covered_tokens": 142846,
+            "tokens": 319056
+          }
+        },
+        "validation": {
+          "0": {
+            "functions": 990,
+            "incomplete_functions": 176,
+            "covered_tokens": 221754,
+            "tokens": 342789
+          },
+          "1": {
+            "functions": 34,
+            "incomplete_functions": 16,
+            "covered_tokens": 12395,
+            "tokens": 28839
+          }
+        }
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "updates": 128,
+          "threshold": 0.58,
+          "mean_batch_loss": 0.5927965884875448,
+          "validation": {
+            "count": 1024,
+            "confusion_matrix": {
+              "tn": 898,
+              "fp": 92,
+              "fn": 21,
+              "tp": 13
+            },
+            "precision": 0.12380952380952381,
+            "recall": 0.38235294117647056,
+            "f1": 0.18705035971223022,
+            "fpr": 0.09292929292929293,
+            "fnr": 0.6176470588235294,
+            "roc_auc": 0.7866161616161615,
+            "average_precision": 0.11974907476846049
+          }
+        }
+      ]
+    }
+  ]
+}

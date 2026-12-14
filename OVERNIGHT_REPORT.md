@@ -1,5 +1,12 @@
 # Overnight report
 
+## 14 December 2026 GPU research checkpoint
+
+- Verified the stable hybrid on port 8765 with trained checkpoint `ggnn-4ef74e331928`, all three local static detectors and Phi-3 Mini ready. SQLite integrity returned `ok` and all 41 baseline scans were found in the current 43 rows. The result view identifies the GGNN score and its uncalibrated status. Guidance keeps detected evidence and advises checks specific to the reported CWE.
+- The free Colab Tesla T4 ran the repository's smoke and scaled LoRA experiments. UniXcoder completed 256 optimizer updates on 2,048 training functions and reached 0.1978 validation F1. CodeBERT reached 0.2000 validation F1 at FPR 0.0202, with 6 of 34 positives detected. No new model is active. Kaggle requires account phone verification before allowing internet or GPU access. [GPU training guide](GPU_TRAINING_GUIDE.md) · [Research report](MODEL_RESEARCH_V2_REPORT.md)
+- Acquired and verified the three proposed datasets. Big-Vul holds 9,629 sealed external functions with 569 positives, and Juliet is kept separate as synthetic material. Prior independent cohorts stayed closed. The published `development` commits include pipeline setup `412199f`, reservation `7e3f967` and matched baseline evaluation `05175be`.
+- Latest full test command passed 61 tests with two upstream deprecation warnings. `.tools/research-v2-final-tests.log` contains the run output. The native browser replay in `reports/screenshots/research-v2-live` exercises the grounded guidance and guarded counterpart against separate SQLite history. The independent quality gate, five-person usability study, Product Owner sign-off and academic approval are open.
+
 ## 14 December 2026 continuation
 
 - Restored the local hybrid app and Phi-3 Mini after the machine session changed. The app is on [127.0.0.1:8765](http://127.0.0.1:8765) with the frozen `ggnn-4ef74e331928` checkpoint and all three static detectors configured. The previous hybrid milestone and independent evaluation were pushed at `2a386e3`.

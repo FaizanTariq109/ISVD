@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from xml.etree import ElementTree
 import zipfile
 
 import pyarrow.parquet as pq
@@ -200,6 +201,13 @@ def summarize(rows):
             "cwe_positive_support": dict(Counter(cwe for row in rows if row.label for cwe in row.cwes))}
 
 
+def write_development_index(path, index):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pending = path.with_suffix(path.suffix + ".tmp")
+    pending.write_text(json.dumps(index, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    pending.replace(path)
+
+
 def reserve(directory, data, output, manifest_file):
     old_projects, old_commits, historical = history(data)
     test, test_counts = collect(directory, "bigvul", old_projects, old_commits)
@@ -248,7 +256,8 @@ def reserve(directory, data, output, manifest_file):
         {"shard": row.shard, "offset": row.offset, "label": row.label, "project": row.project,
          "commit": row.commit, "cwes": row.cwes, "fixed": row.fixed is not None} for row in test_clean]}
     test_file = output / "sealed-bigvul.json"
-    write_json(test_file, test_manifest)
+    # Preserve the byte representation of the already sealed reference Windows manifest.
+    write_json(test_file, test_manifest, newline="\r\n")
     usable = summarize(test_clean)
     status = "reserved" if usable["positive"] >= TEST_MIN_POSITIVES else "insufficient_positive_support"
     report = {"protocol": PROTOCOL, "test_status": status, "minimum_positive_support": TEST_MIN_POSITIVES,
@@ -259,9 +268,11 @@ def reserve(directory, data, output, manifest_file):
     # This public-data index contains offsets only, with no source or holdout rows.
     if min(sum(row.label for row in partition) for partition in (train, validation_clean)) < 2:
         raise RuntimeError("There is insufficient grouped development support.")
-    write_json(manifest_file, {"protocol": PROTOCOL, "dataset": "diversevul", "test_commitment": report["test_manifest_sha256"],
-                               "train": [[row.shard, row.offset, row.label] for row in train],
-                               "validation": [[row.shard, row.offset, row.label] for row in validation_clean]})
+    write_development_index(manifest_file, {
+        "protocol": PROTOCOL, "dataset": "diversevul", "test_commitment": report["test_manifest_sha256"],
+        "train": [[row.shard, row.offset, row.label] for row in train],
+        "validation": [[row.shard, row.offset, row.label] for row in validation_clean],
+    })
     print(json.dumps(report, indent=2), flush=True)
 
 
@@ -270,20 +281,35 @@ def audit_juliet(directory, output):
     path = directory / "juliet" / config[0]
     if file_digest(path) != config[2]:
         raise ValueError("Juliet archive checksum mismatch.")
-    cwe_files = Counter()
+    cwe_files = {"c": Counter(), "cpp": Counter()}
     families = defaultdict(set)
+    annotations = Counter()
     with zipfile.ZipFile(path) as archive:
         for name in archive.namelist():
             member = Path(name).name
-            match = re.match(r"(CWE\d+)_.+\.c$", member)
+            match = re.fullmatch(r"(CWE\d+)_.+\.(c|cpp)", member)
             if match:
                 cwe = match[1].replace("CWE", "CWE-")
-                cwe_files[cwe] += 1
-                families[cwe].add(re.sub(r"_\d{2}[a-z]*\.c$", "", member))
-    report = {"scope": "separate_synthetic_archive_audit", "sha256": config[2], "c_files": dict(cwe_files),
+                cwe_files[match[2]][cwe] += 1
+                families[cwe].add(re.sub(r"(?:_\d{2}[a-z]*)?\.(?:c|cpp)$", "", member))
+        manifest = next(name for name in archive.namelist() if Path(name).name == "manifest.xml")
+        with archive.open(manifest) as reader:
+            for _, element in ElementTree.iterparse(reader, events=("end",)):
+                if element.tag == "file":
+                    extension = Path(element.get("path", "")).suffix.lstrip(".")
+                    if extension in cwe_files:
+                        annotations[f"{extension}_file_entries"] += 1
+                        annotations[f"{extension}_entries_with_flaw"] += element.find("flaw") is not None
+                    element.clear()
+                elif element.tag == "testcase":
+                    annotations["testcases"] += 1
+                    element.clear()
+    report = {"scope": "separate_synthetic_archive_audit", "sha256": config[2], "c_files": dict(cwe_files["c"]),
+              "cpp_files": dict(cwe_files["cpp"]), "manifest_annotations": dict(annotations),
               "synthetic_families": {key: len(value) for key, value in families.items()}}
     write_json(output / "juliet-audit.json", report)
-    print(f"Audited {sum(cwe_files.values())} C files across {len(cwe_files)} CWE families.", flush=True)
+    print(f"Audited {sum(cwe_files['c'].values())} C and {sum(cwe_files['cpp'].values())} C++ files "
+          f"across {len(families)} CWE categories.", flush=True)
 
 
 def main():

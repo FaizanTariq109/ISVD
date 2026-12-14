@@ -99,6 +99,10 @@ def test_real_clang_reports_return_after_release(tmp_path):
     unavailable = tool.analyze(partial, Event())
     assert unavailable.status == "failed" and not unavailable.findings
     assert "surrounding project" in unavailable.limitation and "ProjectRecord" not in unavailable.limitation
+    mismatch = validate(b"int transform(int count) { return count.field; }")
+    rejected = tool.analyze(mismatch, Event())
+    assert rejected.status == "failed" and "parse or type-check" in rejected.limitation
+    assert "field" not in rejected.limitation and not rejected.findings
     assert not list(tool.workspace.iterdir())
 
 

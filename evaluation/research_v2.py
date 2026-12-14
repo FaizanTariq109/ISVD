@@ -76,6 +76,8 @@ def inspect(rows, stable, dependency, output, manifest, resume):
                 observation = item.status
                 if item.status == "failed" and "surrounding project" in item.limitation:
                     observation = "missing_project_context"
+                elif item.status == "failed" and "parse or type-check" in item.limitation:
+                    observation = "isolated_input_diagnostic"
                 elif item.status == "failed" and "resource limit" in item.limitation:
                     observation = "resource_limit"
                 coverage[f"{item.detector}:{observation}"] += 1

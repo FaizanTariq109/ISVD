@@ -23,6 +23,7 @@ CLANG_MISSING_CONTEXT = re.compile(
     rb"error: (?:unknown type name|use of undeclared identifier|.*?\bincomplete type|"
     rb".*?\bundefined (?:struct|union)|incomplete definition)", re.IGNORECASE,
 )
+CLANG_INPUT_DIAGNOSTIC = re.compile(rb"^.*submission\.c:\d+:\d+: (?:fatal )?error:", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -216,9 +217,12 @@ class NativeAnalyzer:
                     if stopped:
                         raise Cancelled()
                     return StaticResult(self.name, "failed", limitation="The analyzer reached a local resource limit.")
-            if (self.name == "clang" and process.returncode and diagnostic.stat().st_size <= MAX_DIAGNOSTICS
-                    and CLANG_MISSING_CONTEXT.search(diagnostic.read_bytes())):
-                return StaticResult(self.name, "failed", limitation="Clang needs declarations or types from the surrounding project.")
+            if self.name == "clang" and process.returncode and diagnostic.stat().st_size <= MAX_DIAGNOSTICS:
+                errors = diagnostic.read_bytes()
+                if CLANG_MISSING_CONTEXT.search(errors):
+                    return StaticResult(self.name, "failed", limitation="Clang needs declarations or types from the surrounding project.")
+                if CLANG_INPUT_DIAGNOSTIC.search(errors):
+                    return StaticResult(self.name, "failed", limitation="Clang could not parse or type-check the isolated translation unit.")
             if process.returncode or not output.is_file() or output.stat().st_size > MAX_DIAGNOSTICS:
                 raise ValueError("Invalid analyzer result.")
         return StaticResult(self.name, "complete", parser(output.read_bytes(), source),
