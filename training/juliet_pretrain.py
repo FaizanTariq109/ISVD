@@ -140,6 +140,7 @@ def main():
     valid_loader = DataLoader(valid_rows, batch_size=args.batch_pairs, collate_fn=batch)
     runs = []
     experiment = {"encoder": args.encoder, "mode": args.mode, "archive_manifest_sha256": digest(args.manifest),
+                  "synthetic_protocol": json.loads(args.manifest.read_bytes())["protocol"],
                   "seed": args.seed, "train_pairs": len(train), "validation_pairs": len(validation),
                   "batch_pairs": args.batch_pairs, "accumulation": args.accumulation, "context": args.context,
                   "max_windows": args.max_windows, "precision": str(dtype), "partition": "synthetic_only"}

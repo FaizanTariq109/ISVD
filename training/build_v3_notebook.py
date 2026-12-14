@@ -5,13 +5,24 @@ import json
 from training.build_gpu_notebooks import BOOTSTRAP, code
 from training.data import ROOT
 
-SELECT = '''# One experiment per run. Use the same seed, windows and validation/calibration folds.
-INDEX = REPO / 'configs/research-v3-development.json'
+SETUP = '''# Select an existing private directory only if the runtime already has approved access.
+import hashlib
+import shutil
+
+REAL_INDEX = REPO / 'configs/research-v3-development.json'
 run('-m', 'training.acquire_v2', 'diversevul', '--out', DATA)
-assert INDEX.is_file()
-PROFILE = 'expanded-weighted'
+assert REAL_INDEX.is_file()
+PRIVATE_STORE = None
+if PRIVATE_STORE is not None:
+    assert Path(PRIVATE_STORE).is_dir(), 'The selected private storage root must already exist.'
+'''
+
+SELECT = '''# One experiment per run. Use the same seed, windows and validation/calibration folds.
+INDEX = REAL_INDEX
+PROFILE = 'length-matched-weighted'
 PROFILES = {
     'baseline-weighted': ['--train-cohort', 'baseline_train', '--objective', 'weighted'],
+    'length-matched-weighted': ['--objective', 'weighted'],
     'expanded-weighted': ['--objective', 'weighted'],
     'expanded-focal': ['--objective', 'focal'],
     'expanded-balanced': ['--objective', 'ce', '--sampling', 'balanced'],
@@ -21,20 +32,51 @@ PROFILES = {
     'expanded-full-finetune': ['--objective', 'weighted', '--fine-tune', 'full', '--lr', '0.00002'],
 }
 EPOCHS = 2
-PRIVATE_STORE = None  # Set to an existing private directory accessible from this runtime.
-DEST = OUTPUT / PROFILE
+WARM_START = None  # Optional epoch from the synthetic cell. Use the baseline-weighted profile for transfer.
+RUN_NAME = PROFILE  # Set a distinct name for a synthetic-to-real run.
+assert not WARM_START or RUN_NAME != PROFILE, 'Give the warm-start comparison its own run name.'
+if PROFILE == 'length-matched-weighted':
+    INDEX = WORK / 'length-matched-index.json'
+    run('-m', 'training.research_v3_length_match', '--directory', DATA, '--index', REAL_INDEX,
+        '--output', INDEX, '--report', WORK / 'length-matched-audit.json')
+    expected = json.loads((REPO / 'reports/research-v3/length-matched-audit.json').read_text())['index_sha256']
+    assert hashlib.sha256(INDEX.read_bytes()).hexdigest() == expected, 'The length-matched split changed.'
+DEST = OUTPUT / RUN_NAME
+store = []
 if PRIVATE_STORE is not None:
-    assert Path(PRIVATE_STORE).is_dir(), 'The selected private storage root must already exist.'
-store = ['--checkpoint-store', str(Path(PRIVATE_STORE) / PROFILE)] if PRIVATE_STORE else []
+    remote = Path(PRIVATE_STORE) / RUN_NAME
+    for checkpoint_manifest in sorted(remote.glob('epoch-*/checkpoint-sha256.json')):
+        epoch = checkpoint_manifest.parent
+        run('-m', 'training.checkpoint_store', epoch, '--copy-to', DEST / epoch.name)
+    if (remote / 'training.json').is_file() and not (DEST / 'training.json').is_file():
+        shutil.copyfile(remote / 'training.json', DEST / 'training.json')
+    store = ['--checkpoint-store', str(remote)]
 checkpoints = sorted(DEST.glob('epoch-*/checkpoint-sha256.json'))
 resume = ['--resume', str(checkpoints[-1].parent)] if checkpoints else []
+warm = ['--warm-start', str(WARM_START)] if WARM_START and not resume else []
 run('-m', 'training.gpu_finetune_v2', '--directory', DATA, '--index', INDEX,
     '--output', DEST, '--encoder', 'unixcoder', '--context', 256, '--max-windows', 6,
-    '--batch-size', 8, '--accumulation', 2, '--epochs', EPOCHS, *PROFILES[PROFILE], *store, *resume)
+    '--batch-size', 8, '--accumulation', 2, '--epochs', EPOCHS, *PROFILES[PROFILE], *store, *resume, *warm)
+'''
+
+SYNTHETIC = '''# Opt in to the corrected synthetic protocol, then rerun the real cell with its warm start if needed.
+RUN_SYNTHETIC = False
+MODE = 'binary'  # Use 'pairwise-cwe' for the matched auxiliary-task comparison.
+if RUN_SYNTHETIC:
+    run('-m', 'training.acquire_v2', 'juliet', '--out', DATA)
+    synthetic = WORK / 'juliet-v2-pairs.json'
+    run('-m', 'training.juliet_pairs', '--directory', DATA, '--examples', synthetic,
+        '--report', WORK / 'juliet-v2-audit.json')
+    synthetic_dest = OUTPUT / f'juliet-v2-{MODE}'
+    synthetic_store = ['--checkpoint-store', str(Path(PRIVATE_STORE) / synthetic_dest.name)] if PRIVATE_STORE else []
+    run('-m', 'training.juliet_pretrain', '--directory', DATA, '--manifest', synthetic,
+        '--real-development-index', REAL_INDEX, '--output', synthetic_dest, '--mode', MODE,
+        '--train-pair-limit', 4096, *synthetic_store)
 '''
 
 CHECKPOINT = '''# Keep the verified archive private. The Files pane can transfer it when supported.
 import tarfile
+from training.acquire_v2 import digest
 
 report = json.loads((DEST / 'training.json').read_text())
 checkpoint = DEST / report['best_checkpoint']
@@ -43,15 +85,16 @@ archive_path = WORK / f'{DEST.name}-{checkpoint.name}.tar.gz'
 with tarfile.open(archive_path, 'w:gz') as archive:
     archive.add(DEST / 'training.json', 'training.json')
     archive.add(checkpoint, checkpoint.name)
-print(archive_path, report['epochs'])
+print(archive_path, 'SHA-256', digest(archive_path), report['epochs'])
 '''
 
 
 def build():
     intro = "# ISVD V3 research on a private free GPU runtime\n\nUse project-disjoint development calibration and validation. Checkpoints and corpus bytes belong in private storage.\n"
     bootstrap = BOOTSTRAP.replace("WORKSPACE", "'/kaggle/working/isvd-v3' if Path('/kaggle/working').is_dir() else '/content/isvd-v3'")
+    bootstrap = bootstrap.replace("'research-v2-runs'", "'research-v3-runs'")
     return {"cells": [{"cell_type": "markdown", "metadata": {}, "source": intro.splitlines(keepends=True)},
-                      code(bootstrap), code(SELECT), code(CHECKPOINT)],
+                      code(bootstrap), code(SETUP), code(SELECT), code(CHECKPOINT), code(SYNTHETIC)],
             "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "T4"},
                          "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
             "nbformat": 4, "nbformat_minor": 4}

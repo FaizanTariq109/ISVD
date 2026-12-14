@@ -1,0 +1,69 @@
+{
+  "development_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8",
+  "devign_project_overlap_pairs": 0,
+  "function_coverage": {
+    "clang:missing_project_context": 10,
+    "cppcheck:complete": 10,
+    "dependency_ggnn:complete": 10,
+    "ggnn:complete": 10,
+    "hybrid:complete": 10,
+    "source-contracts:complete": 10
+  },
+  "models": {
+    "dependency_ggnn": {
+      "threshold": 0.51,
+      "weights_sha256": "affe537c92bedc87bfb9649ff34f68eb81536df9bb2981344c5335f1404d7d27"
+    },
+    "ggnn": {
+      "threshold": 0.53,
+      "weights_sha256": "4ef74e33192862407d8c628d546713299738727a96bd80cfebc63e59e1f08705"
+    }
+  },
+  "paired_outcomes": {
+    "clang": {
+      "both_correct": 0,
+      "correct_order": 0,
+      "covered": 0,
+      "reversed_order": 0,
+      "ties": 0
+    },
+    "cppcheck": {
+      "both_correct": 0,
+      "correct_order": 0,
+      "covered": 5,
+      "reversed_order": 0,
+      "ties": 5
+    },
+    "dependency_ggnn": {
+      "both_correct": 0,
+      "correct_order": 1,
+      "covered": 5,
+      "reversed_order": 4,
+      "ties": 0
+    },
+    "ggnn": {
+      "both_correct": 0,
+      "correct_order": 3,
+      "covered": 5,
+      "reversed_order": 2,
+      "ties": 0
+    },
+    "hybrid": {
+      "both_correct": 0,
+      "correct_order": 0,
+      "covered": 5,
+      "reversed_order": 1,
+      "ties": 4
+    },
+    "source-contracts": {
+      "both_correct": 0,
+      "correct_order": 0,
+      "covered": 5,
+      "reversed_order": 0,
+      "ties": 5
+    }
+  },
+  "pairs": 5,
+  "partition": "v3_development_validation_pairs",
+  "projects": 5
+}

@@ -1,0 +1,85 @@
+{
+  "algorithm": "nearest lexical token count without replacement, four per positive, shortest targets first",
+  "baseline": {
+    "ks_distance": 0.2820672478206725,
+    "negative": 3212,
+    "negative_quantiles": [
+      8.0,
+      47.0,
+      100.0,
+      203.0,
+      377.0,
+      6420.0
+    ],
+    "positive": 803,
+    "positive_quantiles": [
+      11.0,
+      99.5,
+      207.0,
+      482.0,
+      910.6000000000001,
+      6421.0
+    ],
+    "projects": 253
+  },
+  "baseline_negative_overlap": 785,
+  "evaluation_folds": {
+    "calibration": 2644,
+    "validation": 2280
+  },
+  "expanded": {
+    "ks_distance": 0.2877339784921667,
+    "negative": 13516,
+    "negative_quantiles": [
+      6.0,
+      47.0,
+      97.0,
+      203.0,
+      392.0,
+      6420.0
+    ],
+    "positive": 803,
+    "positive_quantiles": [
+      11.0,
+      99.5,
+      207.0,
+      482.0,
+      910.6000000000001,
+      6421.0
+    ],
+    "projects": 253
+  },
+  "index_sha256": "01bb44f6470cc7499310b98b3b0ddcb388610e8d7bae88e5db96ca86956f0865",
+  "matched": {
+    "ks_distance": 0.018991282689912903,
+    "negative": 3212,
+    "negative_quantiles": [
+      11.0,
+      99.0,
+      207.0,
+      482.25,
+      864.8000000000002,
+      6420.0
+    ],
+    "positive": 803,
+    "positive_quantiles": [
+      11.0,
+      99.5,
+      207.0,
+      482.0,
+      910.6000000000001,
+      6421.0
+    ],
+    "projects": 223
+  },
+  "protocol": "isvd-real-c-v3",
+  "quantiles": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    1
+  ],
+  "source_index_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8"
+}

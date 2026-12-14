@@ -1,0 +1,36 @@
+{
+  "partition": "synthetic_validation_only",
+  "results": [
+    {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 1106,
+        "tp": 1106
+      },
+      "f1": 1.0,
+      "manifest_sha256": "09c15b26051bf95bb95183a52196caa03a7556b2a974ec10849d62c441036f8d",
+      "ordered_pairs": 1106,
+      "pairs": 1106,
+      "protocol": "juliet-1.3-c-statement-pairs-v1",
+      "reversed_pairs": 0,
+      "tied_pairs": 0
+    },
+    {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 1108,
+        "tn": 0,
+        "tp": 1108
+      },
+      "f1": 0.6666666666666666,
+      "manifest_sha256": "3c36d617bd7a8dd451fc33fa7c33d9fb52c5617df84eae2cc120c836abf655a4",
+      "ordered_pairs": 0,
+      "pairs": 1108,
+      "protocol": "juliet-1.3-c-statement-pairs-v2",
+      "reversed_pairs": 0,
+      "tied_pairs": 1108
+    }
+  ],
+  "rule": "predict positive when the function does not start with static"
+}

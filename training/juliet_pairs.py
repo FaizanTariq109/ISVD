@@ -17,7 +17,8 @@ from training.research_v2_data import normalized_hash, signature
 from training.research_v3_data import CloneIndex
 
 SCOPE = {119, 120, 121, 122, 124, 125, 126, 127, 129, 190, 191, 369, 401, 415, 416, 457, 476, 787, 788}
-SYNTHETIC = "juliet-1.3-c-statement-pairs-v1"
+LEGACY_SYNTHETIC = "juliet-1.3-c-statement-pairs-v1"
+SYNTHETIC = "juliet-1.3-c-statement-pairs-v2"
 COMMENT = re.compile(r"(?i)\b(?:CWE\d+\w*|\w*(?:goodG2B|goodB2G|_bad|_good)\w*|good\d+|bad)\b")
 
 
@@ -31,7 +32,7 @@ class Pair:
 
 
 def rank(value):
-    return sha256(f"{SYNTHETIC}:{value}".encode()).hexdigest()
+    return sha256(f"{LEGACY_SYNTHETIC}:{value}".encode()).hexdigest()
 
 
 def annotations(archive):
@@ -55,12 +56,23 @@ def mask_labels(text):
     return COMMENT.sub("example", without_comments)
 
 
-def candidate(member, text, lines):
+def function_text(node, protocol):
+    code = node.text
+    if protocol == SYNTHETIC:
+        for child in reversed(node.named_children):
+            if child.type == "storage_class_specifier" and child.text == b"static":
+                start = child.start_byte - node.start_byte
+                end = child.end_byte - node.start_byte
+                code = code[:start] + code[end:].lstrip(b" \t")
+    return mask_labels(code.decode())
+
+
+def candidate(member, text, lines, protocol=SYNTHETIC):
     functions = function_nodes(parse(text).root_node)
     marked = [node for node in functions if any(node.start_point.row + 1 <= line <= node.end_point.row + 1 for line in lines)]
     if len(marked) != 1 or not function_name(marked[0]).endswith("bad"):
         return None
-    before = mask_labels(marked[0].text.decode())
+    before = function_text(marked[0], protocol)
     try:
         before = validate(before.encode()).text
     except InputError:
@@ -74,7 +86,7 @@ def candidate(member, text, lines):
         if any(node.start_point.row + 1 <= line <= node.end_point.row + 1 for line in lines):
             continue
         try:
-            code = validate(mask_labels(node.text.decode()).encode()).text
+            code = validate(function_text(node, protocol).encode()).text
         except InputError:
             continue
         if before == code:
@@ -114,7 +126,7 @@ def partition(pairs):
     return rows, removed
 
 
-def audit(directory, examples, report):
+def audit(directory, examples, report, protocol=SYNTHETIC):
     name, _, expected = json.loads(CONFIG.read_bytes())["juliet"]["files"][0]
     path = directory / "juliet" / name
     if digest(path) != expected:
@@ -128,16 +140,16 @@ def audit(directory, examples, report):
             if lines is None or archive.getinfo(member).file_size > 64 * 1024:
                 continue
             counts["annotated_scoped_c_files"] += 1
-            pair = candidate(member, archive.read(member).decode("utf-8", errors="replace"), lines)
+            pair = candidate(member, archive.read(member).decode("utf-8", errors="replace"), lines, protocol)
             if pair is not None:
                 pairs.append(pair)
             else:
                 counts["no_eligible_single_function_comparison"] += 1
     rows, excluded = partition(pairs)
-    manifest = {"protocol": SYNTHETIC, "archive_sha256": expected,
+    manifest = {"protocol": protocol, "archive_sha256": expected,
                 "splits": {key: [pair.member for pair in values] for key, values in rows.items()}}
-    write_json(examples, manifest)
-    result = {"protocol": SYNTHETIC, "scope": "synthetic_only", "input_counts": dict(counts),
+    write_json(examples, manifest, newline="\n")
+    result = {"protocol": protocol, "scope": "synthetic_only", "input_counts": dict(counts),
               "cross_split_clone_exclusions": excluded, "splits": {
                   name: {"pairs": len(values), "template_families": len({pair.family for pair in values}),
                          "cwe_support": dict(Counter(pair.cwe for pair in values))} for name, values in rows.items()}}
@@ -147,16 +159,17 @@ def audit(directory, examples, report):
 
 def load_split(directory, manifest, split):
     index = json.loads(manifest.read_bytes())
+    protocol = index.get("protocol")
     name, _, expected = json.loads(CONFIG.read_bytes())["juliet"]["files"][0]
     path = directory / "juliet" / name
-    if index.get("protocol") != SYNTHETIC or index.get("archive_sha256") != expected or digest(path) != expected:
+    if protocol not in (SYNTHETIC, LEGACY_SYNTHETIC) or index.get("archive_sha256") != expected or digest(path) != expected:
         raise ValueError("The Juliet split does not match the pinned archive.")
     members = index["splits"][split]
     if len(set(members)) != len(members):
         raise ValueError("Duplicate Juliet source locator.")
     with ZipFile(path) as archive:
         marked = annotations(archive)
-        rows = [candidate(member, archive.read(member).decode("utf-8", errors="replace"), marked[Path(member).name])
+        rows = [candidate(member, archive.read(member).decode("utf-8", errors="replace"), marked[Path(member).name], protocol)
                 for member in members]
     if any(pair is None for pair in rows):
         raise ValueError("An audited Juliet pair could not be reconstructed.")
@@ -166,10 +179,14 @@ def load_split(directory, manifest, split):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=ROOT / "data/research-v2")
-    parser.add_argument("--examples", type=Path, default=ROOT / "data/research-v2/manifests/juliet-v3-pairs.json")
-    parser.add_argument("--report", type=Path, default=ROOT / "data/research-v2/manifests/juliet-v3-pair-audit.json")
+    parser.add_argument("--protocol", choices=(SYNTHETIC, LEGACY_SYNTHETIC), default=SYNTHETIC)
+    parser.add_argument("--examples", type=Path)
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    audit(args.directory, args.examples, args.report)
+    suffix = "-v2" if args.protocol == SYNTHETIC else ""
+    manifest_root = args.directory / "manifests"
+    audit(args.directory, args.examples or manifest_root / f"juliet-v3-pairs{suffix}.json",
+          args.report or manifest_root / f"juliet-v3-pair-audit{suffix}.json", args.protocol)
 
 
 if __name__ == "__main__":

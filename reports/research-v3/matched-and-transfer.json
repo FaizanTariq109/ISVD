@@ -1,0 +1,84 @@
+{
+  "source": "Saved private Colab notebook GPU outputs",
+  "hardware": "Tesla T4, torch.float16",
+  "development_index_sha256": "1c84bc0bc8ea5f79edb68cc9d3fd786a5248db61c8e7845e363bfe07c27f1fe8",
+  "real_protocol": {
+    "train_count": 4015,
+    "calibration_count": 2644,
+    "validation_count": 2280,
+    "validation_positives": 128,
+    "encoder": "unixcoder",
+    "revision": "5f0dc256eb0904af496d427451da5d7f90261676",
+    "base_weights_sha256": "e28385bb916434983692dfdd57f5c64f92d4a26614965d1e9d150b4a37145",
+    "seed": 2026,
+    "context": 256,
+    "max_windows": 6,
+    "window_policy": "chunks",
+    "pooling": "mean",
+    "batch_size": 8,
+    "accumulation": 2,
+    "objective": "weighted",
+    "sampling": "natural",
+    "lora_rank": 8,
+    "lora_layers": "qv",
+    "lr": 0.0002
+  },
+  "baseline_weighted": {
+    "best_checkpoint": "epoch-002",
+    "elapsed_seconds": 339.8,
+    "gpu_peak_allocated_mib": 1131.7,
+    "epochs": [
+      {
+        "epoch": 1,
+        "updates": 251,
+        "threshold": 0.08291196663719247,
+        "validation": {"f1": 0.06896551724137931, "fpr": 0.07063197026022305, "recall": 0.078125, "fnr": 0.921875, "precision": 0.06172839506172839, "average_precision": 0.09992416166644151, "roc_auc": 0.710022653345725, "accuracy": 0.881578947368421, "confusion_matrix": {"tp": 10, "fp": 152, "tn": 2000, "fn": 118}},
+        "calibration": {"f1": 0.14666666666666667, "fpr": 0.028316524437548486},
+        "validation_calibration": {"brier": 0.05244540449038601, "raw_brier": 0.35051715064690603, "log_loss": 0.20896873951935993, "raw_log_loss": 0.9671267677311075}
+      },
+      {
+        "epoch": 2,
+        "updates": 251,
+        "threshold": 0.05879029149082754,
+        "validation": {"f1": 0.1806020066889632, "fpr": 0.19330855018587362, "recall": 0.421875, "fnr": 0.578125, "precision": 0.1148936170212766, "average_precision": 0.10327560587979072, "roc_auc": 0.7078026980715615, "accuracy": 0.7850877192982456, "confusion_matrix": {"tp": 54, "fp": 416, "tn": 1736, "fn": 74}},
+        "calibration": {"f1": 0.1708185053380783, "fpr": 0.07408844065166796},
+        "validation_calibration": {"brier": 0.052261097543879614, "raw_brier": 0.16341988535676616, "log_loss": 0.2074993582096241, "raw_log_loss": 0.49306875731385363}
+      }
+    ]
+  },
+  "synthetic_v1": {
+    "protocol": "juliet-1.3-c-statement-pairs-v1",
+    "validity": "The validation labels are perfectly separated by a declaration-only linkage rule. These scores do not establish vulnerability detection.",
+    "archive_manifest_sha256": "bcf3bd6da6f34809c3e642e833a733b1d8937bb65d69a8047c27dc0280e9b12b",
+    "train_pairs": 4096,
+    "validation_pairs": 1106,
+    "real_evaluation_clone_exclusions": 0,
+    "seed": 2026,
+    "context": 256,
+    "max_windows": 6,
+    "batch_pairs": 4,
+    "accumulation": 4,
+    "binary": {
+      "updates": 256, "elapsed_seconds": 196.5, "gpu_peak_allocated_mib": 1040.7,
+      "validation": {"f1": 1, "fpr": 0, "recall": 1, "fnr": 0, "precision": 1, "average_precision": 1, "roc_auc": 1, "confusion_matrix": {"tp": 1106, "fp": 0, "tn": 1106, "fn": 0}},
+      "ordered_pairs": 1106, "both_correct": 1106, "tied_pairs": 0
+    },
+    "pairwise_cwe": {
+      "updates": 256, "elapsed_seconds": 198.1, "gpu_peak_allocated_mib": 1040.9,
+      "validation": {"f1": 0.9932644813650651, "fpr": 0.013562386980108499, "recall": 1, "fnr": 0, "precision": 0.9866190900981266, "average_precision": 1, "roc_auc": 1, "confusion_matrix": {"tp": 1106, "fp": 15, "tn": 1091, "fn": 0}},
+      "ordered_pairs": 1106, "both_correct": 1091, "tied_pairs": 0, "auxiliary_cwe_accuracy": 0.9566003616636528
+    }
+  },
+  "synthetic_to_real_weighted": {
+    "best_checkpoint": "epoch-001",
+    "warm_adapter_sha256": "5199a29dd0c67e87ffecceebfe0fdb54fb3c84933953adf1a94717963854404f",
+    "elapsed_seconds": 178.6,
+    "gpu_peak_allocated_mib": 1130.1,
+    "epoch": 1,
+    "updates": 250,
+    "threshold": 0.07719102853948691,
+    "validation": {"f1": 0.1144578313253012, "fpr": 0.08596654275092937, "recall": 0.1484375, "fnr": 0.8515625, "precision": 0.09313725490196079, "average_precision": 0.09177984492569548, "roc_auc": 0.697202093982342, "accuracy": 0.8710526315789474, "confusion_matrix": {"tp": 19, "fp": 185, "tn": 1967, "fn": 109}},
+    "calibration": {"f1": 0.14634146341463414, "fpr": 0.03335919317300233},
+    "validation_calibration": {"brier": 0.052721407172400044, "raw_brier": 0.3783083261067551, "log_loss": 0.21114122312978126, "raw_log_loss": 1.046482349594916}
+  }
+}

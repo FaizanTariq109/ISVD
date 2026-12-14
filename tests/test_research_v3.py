@@ -5,14 +5,17 @@ import numpy as np
 import pytest
 import torch
 
+from evaluation.juliet_declaration_audit import validate_linkage
+from evaluation.research_v3_pair_baselines import paired_outcomes
 from training.checkpoint_store import mirror, seal, verify
 from training.build_v3_notebook import build
 from training.data import shingle_set
 from training.gpu_finetune_v2 import pool_logits
-from training.juliet_pairs import candidate
+from training.juliet_pairs import LEGACY_SYNTHETIC, candidate
 from training.juliet_pretrain import paired_loss, paired_metrics
 from training.research_v2_data import signature
 from training.research_v3_data import CloneIndex, fold
+from training.research_v3_length_match import match_lengths
 from training.research_v3_objectives import calculate, fit_calibration, objective, operating_point
 
 
@@ -67,10 +70,15 @@ def test_verified_checkpoint_mirror_is_idempotent_and_detects_corruption(tmp_pat
 def test_synthetic_pair_requires_a_matching_annotation_and_masks_labels():
     filename = "CWE369_Divide_by_Zero__example_01.c"
     source = "int bad(int count) {\n    return 10/count; /* label marker */\n}\n"
-    source += "int goodG2B(int count) { return count ? 10/count : 0; }\n"
+    source += "static int goodG2B(int count) { static int zero; return count ? 10/count : zero; }\n"
     pair = candidate(filename, source, {2})
     assert pair is not None and pair.cwe == 369 and pair.family.endswith("example")
     assert "goodG2B" not in pair.comparison and "label marker" not in pair.before
+    assert pair.comparison.startswith("int example(") and "static int zero" in pair.comparison
+    legacy = candidate(filename, source, {2}, LEGACY_SYNTHETIC)
+    assert legacy.comparison.startswith("static int example(")
+    assert validate_linkage([legacy])["ordered_pairs"] == 1
+    assert validate_linkage([pair])["tied_pairs"] == 1
     assert candidate(filename, source, {4}) is None
 
 
@@ -80,6 +88,22 @@ def test_paired_objective_penalizes_fix_reversal():
     result = paired_metrics(np.array([.7, .2, .8, .9]), [369, 369])
     assert result["correct_order"] == result["both_correct"] == 1
     assert result["per_cwe"]["369"] == {"support": 2, "ordered": 1, "both_correct": 1}
+
+
+def test_baseline_pair_report_separates_ranking_threshold_and_coverage():
+    scores = [.9, .8, .6, .3, .4, .4, .2, .5, None, .4]
+    assert paired_outcomes(scores, lambda score: score, .5) == {
+        "covered": 4, "correct_order": 2, "reversed_order": 1, "ties": 1, "both_correct": 1,
+    }
+
+
+def test_length_match_selects_close_negatives_without_replacement():
+    lengths = [20, 2, 8, 12, 22, 10, 24]
+    chosen = match_lengths([21, 9], lengths, 2)
+    assert [lengths[index] for index in chosen] == [8, 10, 20, 22]
+    assert len(set(chosen)) == 4
+    with pytest.raises(ValueError, match="Insufficient"):
+        match_lengths([8, 21], lengths, 4)
 
 
 def test_v3_notebook_only_acquires_the_public_training_corpus():

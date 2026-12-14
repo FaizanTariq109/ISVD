@@ -1,5 +1,9 @@
 # Technical decisions
 
+## 14 December 2026 V3 experiment controls
+
+The expanded, cold-control and synthetic-transfer fits share project-disjoint calibration and validation folds. The length-only control motivated a same-size training cohort with negative lexical lengths matched to the positives. The Juliet paired protocol now removes outer function linkage before clone screening. Keep historical Juliet V1 results and its declaration-only audit as evidence of the confound. The live hybrid remains the demonstration baseline while these research controls are evaluated. [V3 experiment protocol](MODEL_RESEARCH_V3_REPORT.md)
+
 ## 14 December 2026 grouped GPU research
 
 The GPU workflow uses DiverseVul for train and validation, Big-Vul for an independently reserved cohort, Juliet for synthetic regression research and Devign as historical evidence. Grouping and clone checks occur before fitting. The same validation subset supports matched context-length and encoder trials. Only the published development offsets travel with the training code. Model changes wait for independent evidence and academic review. [Research report](MODEL_RESEARCH_V2_REPORT.md) · [Research model card](docs/MODEL_CARD_RESEARCH_V2.md)

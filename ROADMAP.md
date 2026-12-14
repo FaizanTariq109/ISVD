@@ -5,9 +5,9 @@
 | Research thread | Current evidence | Next comparison |
 | --- | --- | --- |
 | Real-world data and calibration | 14,319 grouped training functions and separate calibration and validation projects. The Big-Vul reservation stays sealed. | Add independently verified positive support and compare prevalence-sensitive calibration on the same frozen development folds. |
-| Neural training | Actual T4 fine-tuning of two base encoders in V2 and the expanded V3 learning run. | Complete matched objective, context and adapter comparisons. Consider the pinned C-aware CodeT5+ or VulBERTa backbone after artifact provenance checks. |
-| Paired learning | Template-separated Juliet and 65 real training pairs whose before and after versions already exist in one approved fold. | Measure synthetic transfer and real paired ranking with more project-disjoint validation pairs. |
-| Graphs and project context | Frozen GGNN, matched dependency study and static-analysis coverage. | Compare statement-level edge-aware graphs at common coverage. Recover genuine project compilation metadata for a separate research workflow. |
+| Neural training | T4 fine-tuning of two base encoders in V2 and 14,319 training functions in V3. A length-only control offers stronger ranking evidence on V3 validation. | Run the same-size length-matched control, then compare class objectives and broader adapters. Check the pinned C-aware CodeT5+ or VulBERTa backbone's artifact provenance. |
+| Paired learning | Two Juliet GPU fits, a real transfer trial and 65 audited real training pairs. The original Juliet linker cue is eliminated in the corrected protocol. | Rerun synthetic training under the corrected protocol and measure real paired ranking with more project-disjoint validation pairs. |
+| Graphs and project context | Frozen GGNN, matched dependency study and complete analyzer-only cJSON translation unit with genuine headers. | Compare statement-level edge-aware graphs at common coverage and extend project-context analysis using authentic build metadata. |
 | Checkpoint durability | Per-file SHA-256 and atomic verified checkpoint mirror. | Prove provider-to-workstation recovery or use an approved persistent private directory for active training. |
 
 FYP 2 remains the appropriate stage for usability participation, academic approval, Product Owner sign-off and final acceptance. [V3 research report](MODEL_RESEARCH_V3_REPORT.md)
