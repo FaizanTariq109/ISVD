@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from dataclasses import dataclass
 from hashlib import file_digest, sha256
 import json
@@ -154,16 +155,43 @@ def select_threshold(targets, scores):
     return best[2]
 
 
-def infer(net, loader, dtype):
+def infer(net, loader, dtype, device="cuda"):
     truth, score = [], []
     net.eval()
     with torch.inference_mode():
         for ids, mask, sizes, labels in loader:
-            with torch.autocast("cuda", dtype=dtype):
-                logits = net(input_ids=ids.cuda(), attention_mask=mask.cuda()).logits
+            with torch.autocast("cuda", dtype=dtype) if device == "cuda" else nullcontext():
+                logits = net(input_ids=ids.to(device), attention_mask=mask.to(device)).logits
             truth.extend(labels.tolist())
             score.extend(pool_logits(logits, sizes).softmax(-1)[:, 1].tolist())
     return np.asarray(truth), np.asarray(score, dtype=np.float64)
+
+
+def pretrained_encoder(encoder, fine_tune, checkpoint=None, *, inference=False):
+    from huggingface_hub import hf_hub_download
+    from peft import LoraConfig, PeftModel, TaskType, get_peft_model
+    from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
+
+    model_id, revision, expected = MODELS[encoder]
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision, trust_remote_code=False)
+    if checkpoint and fine_tune == "full":
+        network = AutoModelForSequenceClassification.from_pretrained(checkpoint, local_files_only=True,
+                                                                    use_safetensors=True)
+        return network, tokenizer
+    weights = hf_hub_download(model_id, "pytorch_model.bin", revision=revision)
+    with open(weights, "rb") as reader:
+        if file_digest(reader, "sha256").hexdigest() != expected:
+            raise ValueError("The model weight digest differs from the pinned checkpoint.")
+    config = AutoConfig.from_pretrained(model_id, revision=revision, num_labels=2, trust_remote_code=False)
+    config.is_decoder = False
+    network = AutoModelForSequenceClassification.from_pretrained(model_id, revision=revision, config=config,
+                                                                 use_safetensors=False, trust_remote_code=False)
+    if checkpoint:
+        network = PeftModel.from_pretrained(network, checkpoint, is_trainable=not inference)
+    elif fine_tune == "lora":
+        network = get_peft_model(network, LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16,
+                                                     target_modules=["query", "value"], lora_dropout=.05))
+    return network, tokenizer
 
 
 def main():
@@ -192,10 +220,6 @@ def main():
         parser.error("Limits must be nonnegative and learning rate must be positive.")
     if not torch.cuda.is_available():
         raise SystemExit("A CUDA GPU is required for this training run.")
-    from huggingface_hub import hf_hub_download
-    from peft import LoraConfig, PeftModel, TaskType, get_peft_model
-    from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
-
     args.output.mkdir(parents=True, exist_ok=True)
     if args.resume is None and (args.output / "training.json").exists():
         raise ValueError("Use a new output directory or resume its trusted checkpoint.")
@@ -203,24 +227,8 @@ def main():
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     started = perf_counter()
-    model_id, revision, expected = MODELS[args.encoder]
-    weight_path = hf_hub_download(model_id, "pytorch_model.bin", revision=revision)
-    with open(weight_path, "rb") as reader:
-        if file_digest(reader, "sha256").hexdigest() != expected:
-            raise ValueError("The model weight digest differs from the pinned checkpoint.")
-    config = AutoConfig.from_pretrained(model_id, revision=revision, num_labels=2, trust_remote_code=False)
-    config.is_decoder = False
-    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision, trust_remote_code=False)
-    if args.resume and args.fine_tune == "full":
-        net = AutoModelForSequenceClassification.from_pretrained(args.resume / "model", local_files_only=True)
-    else:
-        net = AutoModelForSequenceClassification.from_pretrained(model_id, revision=revision, config=config,
-                                                                 use_safetensors=False, trust_remote_code=False)
-        if args.resume:
-            net = PeftModel.from_pretrained(net, args.resume / "model", is_trainable=True)
-        elif args.fine_tune == "lora":
-            net = get_peft_model(net, LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16,
-                                                 target_modules=["query", "value"], lora_dropout=.05))
+    _, revision, expected = MODELS[args.encoder]
+    net, tokenizer = pretrained_encoder(args.encoder, args.fine_tune, args.resume / "model" if args.resume else None)
     net.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     net.cuda()
     params = [parameter for parameter in net.parameters() if parameter.requires_grad]

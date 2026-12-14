@@ -2,13 +2,20 @@
 
 import ast
 from collections import Counter
+import json
+from threading import Event
 
 import numpy as np
+import pytest
 import torch
 
+from evaluation.research_v2 import comparison, extract
+from evaluation.research_v2_final import frozen_spec, intervals, read_reserved
+from isvd.graph import GraphError
+from training.acquire_v2 import digest
 from training.build_gpu_notebooks import build
-from training.gpu_finetune_v2 import collate, measures, pool_logits, select_threshold, windows
-from training.research_v2_data import Example, deduplicate, project_key
+from training.gpu_finetune_v2 import MODELS, collate, measures, pool_logits, select_threshold, windows
+from training.research_v2_data import PROTOCOL, Example, deduplicate, project_key
 
 
 def test_chunk_coverage_counts_overlap_once_and_reports_gaps():
@@ -55,3 +62,46 @@ def test_gpu_notebook_code_is_valid_and_never_loads_the_sealed_corpus():
             text = "".join(cell["source"])
             ast.parse(text)
             assert "sealed-bigvul.json" not in text and "drive.mount" not in text
+
+
+def test_graph_comparison_keeps_supported_rows_when_a_batch_fails():
+    class Extractor:
+        def batch(self, rows, stop):
+            if "unsupported" in rows:
+                raise GraphError("Fixture graph unavailable.")
+            return rows
+
+    assert extract(Extractor(), {"valid": "int f(void) { return 0; }", "unsupported": ""}, Event()) == {
+        "valid": "int f(void) { return 0; }"}
+    report = comparison([0, 1, 0, 1], [False, True, False, False])
+    assert report["recall"] == .5 and report["roc_auc"] is None
+
+
+def test_final_protocol_binds_the_checkpoint_threshold_and_manifest(tmp_path):
+    index = tmp_path / "index.json"
+    index.write_text(json.dumps({"dataset": "diversevul", "protocol": PROTOCOL, "test_commitment": "fixed"}))
+    training = tmp_path / "training.json"
+    _, revision, weights = MODELS["unixcoder"]
+    training.write_text(json.dumps({"experiment": {"encoder": "unixcoder", "fine_tune": "lora", "context": 256,
+                                                  "window_policy": "chunks", "max_windows": 6, "batch_size": 2,
+                                                  "model_revision": revision, "base_weights_sha256": weights,
+                                                  "development_index_sha256": digest(index)},
+                                    "epochs": [{"checkpoint": "epoch-001", "threshold": .71,
+                                                "validation": {"fpr": .15}}], "best_checkpoint": "epoch-001"}))
+    checkpoint = tmp_path / "epoch-001"
+    (checkpoint / "model").mkdir(parents=True)
+    (checkpoint / "model/adapter_model.safetensors").write_bytes(b"fixture")
+    (checkpoint / "model/adapter_config.json").write_text("{}")
+    plan = frozen_spec(training, checkpoint, index)
+    assert plan["threshold"] == .71 and len(plan["checkpoint_digests"]) == 2
+    changed = tmp_path / "manifest.json"
+    changed.write_text("{}")
+    with pytest.raises(ValueError, match="frozen commitment"):
+        read_reserved(tmp_path, changed, plan["sealed_commitment"])
+    with pytest.raises(ValueError, match="validation selection"):
+        frozen_spec(training, tmp_path / "epoch-002", index)
+
+
+def test_project_bootstrap_resamples_groups():
+    values = intervals(np.array([1, 0, 1, 0]), np.array([1, 0, 1, 0]), ["a", "a", "b", "b"], replicates=12)
+    assert values == {"f1": [1., 1.], "fpr": [0., 0.], "replicates_with_both_classes": 12}
